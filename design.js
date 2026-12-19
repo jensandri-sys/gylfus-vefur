@@ -10,7 +10,7 @@ da:['Fra lufthavnen','Til lufthavnen','Fortsæt','Pr. bil · En vej','Rundtur'],
 no:['Fra flyplassen','Til flyplassen','Fortsett','Per bil · Én vei','Rundtur'],
 es:['Desde el aeropuerto','Al aeropuerto','Continuar','Por vehículo · Solo ida','Ida y vuelta'],
 ru:['Из аэропорта','В аэропорт','Далее','За машину · В одну сторону','Туда и обратно']}
-let lang='en',t,l,places,from=0,to=1,zoom=1
+let lang='en',t,l,places,from=0,to=1,mapTimer
 const ask = {
  en:'Request a quote', is:'Óskaðu eftir tilboði', de:'Preis anfragen',
  fr:'Demander un devis', da:'Få et tilbud', no:'Be om et tilbud',
@@ -34,31 +34,12 @@ function language(){
  places=[t[18],t[37],t[39],t[41],t[48]]
  $('#out').textContent=l[0];$('#back').textContent=l[1];$('#next').textContent=l[2]+'  →'
  origin.setAttribute('aria-label',GE[lang][2]);dest.setAttribute('aria-label',GE[lang][3])
+ for(const [input, index, list, limit] of [[origin, from, '#start-places', 3], [dest, to, '#end-places', 4]]){
+   $(list).replaceChildren(...places.slice(0,limit).map(name => new Option(name,name)))
+   if(index !== 4) input.value = places[index]
+ }
  syncRoute()
- render()
  renderRateList()
-}
-function render(){
- for(const [el,value] of [[origin,from],[dest,to]]){
- el.replaceChildren()
- places.forEach((p,i)=>{if(el===origin?i!==3:(i!==from||i===4))el.add(new Option(p,i))})
- el.value=value
- }
- $('#out').classList.toggle('active',from===0);$('#back').classList.toggle('active',to===0)
- const tour=to===3,custom=from===4||to===4
- renderPrices()
- $('#out').setAttribute('aria-pressed',String(from===0))
- $('#back').setAttribute('aria-pressed',String(to===0))
- const nodes=[[21,47],[80,19],[39,55],[73,53],[50,38]]
- const [x,y]=nodes[from],[u,v]=nodes[to]
- $('#line').setAttribute('d',tour?'M80 19 Q95 28 86 43 T73 53 Q49 41 80 19':custom?'':from+to===1?'M21 47 C34 47 34 39 43 39 S54 30 62 31 S68 23 80 19':'M'+x+' '+y+' C'+x+' '+(y+10)+' '+u+' '+(v+10)+' '+u+' '+v)
- $('#goldline').setAttribute('d',$('#line').getAttribute('d'))
- for(const [key,tag,index] of [['start','a',from],['end','b',to]]){
- const [cx,cy]=nodes[index],point=$('#'+key),label=$('#'+tag)
- point.setAttribute('cx',cx);point.setAttribute('cy',cy);point.style.display=custom?'none':''
- label.hidden=custom;label.textContent=places[index];label.style.left=cx+'%';label.style.top=cy/75*100+'%'
- }
- zoom=1;$('#art').style.transform='none'
 }
 // Share the original form's translated route presets and address handling.
 const routeCodes = {'01':5,'10':6,'02':45,'20':50,'21':46,'12':51,'13':47}
@@ -77,7 +58,7 @@ function displayPrice(price){
 function renderPrices(){
  const price = rate(form.elements.leid.value, people.value)
  $('#fare').textContent = displayPrice(price)
- $('#unit').textContent = to === 3 ? l[4] : l[3]
+ $('#unit').textContent = form.elements.leid.value === routeName('13') ? l[4] : l[3]
  $('#unit').hidden = price === null
  $('#fare').classList.toggle('ask', price === null)
  $('#card-count').textContent = people.value
@@ -110,53 +91,132 @@ function renderRateList(){
    list.append(row)
  }
 }
-function syncRoute(){
- const saved = [form.elements.fra,form.elements.til].map(field => field.value.trim())
- const code=routeCodes[String(from)+to] || 48
- const preset=form.elements.leid
- preset.value=preset.querySelector('[data-i="'+code+'"]').value
- preset.dispatchEvent(new Event('change'))
- // The generic preset has no fixed endpoints. Keep the chosen side populated.
- for (const [index,key] of ['fra','til'].entries()) {
-   const place = [from,to][index]
-   const field = form.elements[key]
-   if(code===48) {
-     const typed = !Object.values(GT).some(words => [18,37,39,41].some(i => words[i]===saved[index]))
-     field.value = place===4 ? (typed ? saved[index] : '') : places[place]
-   } else if(!field.value && place===1) {
-     field.value=places[1]
-   }
+const assumedNotes = {
+ is:'Verð miðast við höfuðborgarsvæðið.', en:'Fare assumes a Reykjavík capital area address.',
+ de:'Preis gilt für den Großraum Reykjavík.', fr:'Tarif pour la région de Reykjavík.',
+ da:'Prisen gælder for hovedstadsområdet.', no:'Prisen gjelder hovedstadsområdet.',
+ es:'Precio para el área metropolitana de Reikiavik.', ru:'Цена для столичного региона Рейкьявика.'
+}
+const mapNotes = {
+ is:'Google Maps fær staðina og sýnir áætlaðan aksturstíma án stoppa.',
+ en:'Google Maps receives both locations and estimates driving time without stops.',
+ da:'Google Maps modtager begge steder og viser køretiden uden stop.',
+ no:'Google Maps mottar begge stedene og viser kjøretid uten stopp.',
+ de:'Google Maps erhält beide Orte und schätzt die Fahrzeit ohne Pausen.',
+ fr:'Google Maps reçoit les deux lieux et estime le temps de trajet hors arrêts.',
+ es:'Google Maps recibe ambos lugares y estima el tiempo de viaje sin paradas.',
+ ru:'Google Карты получают обе точки и рассчитывают время в пути без остановок.'
+}
+const prompts = {
+ is:'Sláðu inn tvo ólíka staði til að sjá akstursleiðina.',
+ en:'Enter two different locations to see your route.',
+ fr:'Indiquez deux lieux différents pour voir le trajet.',
+ de:'Geben Sie zwei verschiedene Orte ein, um die Route zu sehen.',
+ es:'Introduce dos lugares distintos para ver la ruta.',
+ da:'Indtast to forskellige steder for at se ruten.',
+ no:'Skriv inn to forskjellige steder for å se ruten.',
+ ru:'Укажите два разных места, чтобы увидеть маршрут.'
+}
+const normalize = value => value.trim().normalize('NFC').toLowerCase().replace(/\s+/g,' ')
+function identify(value, limit){
+ const key = normalize(value)
+ const codes = [18,37,39,41].slice(0,limit)
+ const index = codes.findIndex(code => Object.values(GT).some(words => normalize(words[code]) === key))
+ return index < 0 ? 4 : index
+}
+function syncRoute(delay=0){
+ from = identify(origin.value,3)
+ to = identify(dest.value,4)
+ const fields = [origin,dest]
+ const addresses = fields.map((field,i) => {
+   const place = [from,to][i]
+   return place === 4 ? field.value.trim() : places[place]
+ })
+ const valid = addresses.every(Boolean) && normalize(addresses[0]) !== normalize(addresses[1])
+ const code = valid && routeCodes[String(from)+to]
+ const match = valid && !code && window.gylfusMatchRoute?.(...addresses)
+ const fallback = form.elements.leid.querySelector('[data-i="'+(code || 48)+'"]').value
+ form.elements.leid.value = match?.leid || fallback
+ $('#assumed').textContent = match?.assumed ? assumedNotes[lang] : ''
+ $('#assumed').hidden = !match?.assumed
+ origin.setCustomValidity(origin.value.trim() ? '' : prompts[lang])
+ dest.setCustomValidity(valid ? '' : prompts[lang])
+ for(const [id,active] of [['#out',from===0],['#back',to===0]]){
+   $(id).classList.toggle('active',active)
+   $(id).setAttribute('aria-pressed',String(active))
  }
- if(!details.hidden)form.elements.fra.dispatchEvent(new Event('input'))
+ renderPrices()
+ clearTimeout(mapTimer)
+ $('#map-note').textContent = mapNotes[lang]
+ const frame = $('#mapframe'), link = $('#maplink'), hint = $('#map-hint')
+ const route = window.gylfusRouteMap(...addresses)
+ link.hidden = !valid
+ if(valid) link.href = route.dir
+ else link.removeAttribute('href')
+ if(valid && frame.getAttribute('src') === route.embed){
+   frame.hidden = false
+   hint.hidden = true
+   return
+ }
+ frame.hidden = true
+ hint.hidden = false
+ hint.textContent = valid ? 'Google Maps …' : prompts[lang]
+ if(!valid) return
+ mapTimer = setTimeout(()=>{
+   frame.src = route.embed
+   frame.hidden = false
+   hint.hidden = true
+ },delay)
 }
 function route(a,b){
- from=a;to=b
+ origin.value = places[a]
+ dest.value = places[b]
  syncRoute()
- render()
 }
-origin.onchange=()=>{let n=+origin.value;route(n,to===n||to===3?(n===0?1:0):to)}
-dest.onchange=()=>route(+dest.value===3?1:from,+dest.value)
-$('#out').onclick=()=>route(0,from===2||to===2?2:1)
-$('#back').onclick=()=>route(from===2||to===2?2:1,0)
+for(const field of [origin,dest]){
+ field.addEventListener('input',()=>syncRoute(750))
+ field.addEventListener('change',()=>{
+   const index = identify(field.value,field===origin ? 3 : 4)
+   if(index !== 4) field.value = places[index]
+   syncRoute()
+ })
+ field.addEventListener('keydown',event=>{
+   if(event.key === 'Enter' && !event.isComposing){
+     event.preventDefault()
+     syncRoute()
+     if(field === origin) dest.focus()
+   }
+ })
+}
+function airport(atStart){
+ const other = (atStart ? [dest,origin] : [origin,dest]).find(field=>field.value.trim() && [1,2,4].includes(identify(field.value,4)))
+ const address = other ? other.value : places[1]
+ origin.value = atStart ? places[0] : address
+ dest.value = atStart ? address : places[0]
+ syncRoute()
+}
+$('#out').onclick=()=>airport(true)
+$('#back').onclick=()=>airport(false)
 window.addEventListener('gylfus:prices', () => {
  renderPrices()
  renderRateList()
 })
 people.onchange=renderPrices;$('#lang').addEventListener('change',language)
 all('.card').forEach(el=>el.onclick=()=>{const [a,b]=el.querySelector('[data-route]').dataset.route;route(+a,+b);$('#book').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
-all('.zoom button').forEach((el,i)=>el.onclick=()=>{zoom=Math.min(1.6,Math.max(1,zoom+(i?-.2:.2)));$('#art').style.transform='scale('+zoom+')'})
 
 function showDetails(){
  date.min=new Date().toISOString().slice(0,16)
- if(!date.reportValidity())return
+ syncRoute()
+ if(!origin.reportValidity() || !dest.reportValidity() || !date.reportValidity())return
  details.hidden=false
- form.elements.fra.dispatchEvent(new Event("input"))
+
  $('#next').setAttribute('aria-expanded','true')
  $('#f-nafn').focus({preventScroll:true})
  details.scrollIntoView({block:'start'})
 }
 $('#next').onclick=showDetails
 form.addEventListener('submit',event=>{
+ syncRoute()
  date.min=new Date().toISOString().slice(0,16)
  if(details.hidden){
    event.preventDefault()
