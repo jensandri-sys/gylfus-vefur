@@ -102,6 +102,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <label><span data-i="11"></span>
 <select name="fjoldi" id="f-fjoldi" required></select></label></div>
 <div class="price"><strong id="fare" aria-live="polite"></strong><span id="unit"></span></div>
+<span id="assumed" role="status" hidden></span>
 <button type="button" class="gold" id="next" aria-expanded="false" aria-controls="ride-details"></button></div>
 <div class="map">
   <div class="map-view">
@@ -292,7 +293,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="i18n.js?v=b20e3f3"></script>
-<script src="pricing.js?v=b20e3f3"></script>
+<script src="pricing.js?v=maps2"></script>
 <script>
 {
   const EMAIL = "gylfi.global@gmail.com";
@@ -595,6 +596,6 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 }
 </script>
 <datalist id="drv-list"><option value="Gylfi Ásbjörnsson"></option></datalist>
-<script src="design.js?v=maps1"></script>
+<script src="design.js?v=maps2"></script>
 </body>
 </html>

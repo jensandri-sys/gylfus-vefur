@@ -58,7 +58,7 @@ function displayPrice(price){
 function renderPrices(){
  const price = rate(form.elements.leid.value, people.value)
  $('#fare').textContent = displayPrice(price)
- $('#unit').textContent = to === 3 ? l[4] : l[3]
+ $('#unit').textContent = form.elements.leid.value === routeName('13') ? l[4] : l[3]
  $('#unit').hidden = price === null
  $('#fare').classList.toggle('ask', price === null)
  $('#card-count').textContent = people.value
@@ -90,6 +90,12 @@ function renderRateList(){
    }).join('  /  '))
    list.append(row)
  }
+}
+const assumedNotes = {
+ is:'Verð miðast við höfuðborgarsvæðið.', en:'Fare assumes a Reykjavík capital area address.',
+ de:'Preis gilt für den Großraum Reykjavík.', fr:'Tarif pour la région de Reykjavík.',
+ da:'Prisen gælder for hovedstadsområdet.', no:'Prisen gjelder hovedstadsområdet.',
+ es:'Precio para el área metropolitana de Reikiavik.', ru:'Цена для столичного региона Рейкьявика.'
 }
 const mapNotes = {
  is:'Google Maps fær staðina og sýnir áætlaðan aksturstíma án stoppa.',
@@ -127,8 +133,12 @@ function syncRoute(delay=0){
    return place === 4 ? field.value.trim() : places[place]
  })
  const valid = addresses.every(Boolean) && normalize(addresses[0]) !== normalize(addresses[1])
- const code = routeCodes[String(from)+to] || 48
- form.elements.leid.value = form.elements.leid.querySelector('[data-i="'+code+'"]').value
+ const code = valid && routeCodes[String(from)+to]
+ const match = valid && !code && window.gylfusMatchRoute?.(...addresses)
+ const fallback = form.elements.leid.querySelector('[data-i="'+(code || 48)+'"]').value
+ form.elements.leid.value = match?.leid || fallback
+ $('#assumed').textContent = match?.assumed ? assumedNotes[lang] : ''
+ $('#assumed').hidden = !match?.assumed
  origin.setCustomValidity(origin.value.trim() ? '' : prompts[lang])
  dest.setCustomValidity(valid ? '' : prompts[lang])
  for(const [id,active] of [['#out',from===0],['#back',to===0]]){
