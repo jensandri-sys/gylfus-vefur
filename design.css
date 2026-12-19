@@ -159,3 +159,13 @@ footer,.dock{--hero-bg:#08182e;--hero-ink:#fcf6eb;--amber:#ebc477}
 #top .map-caption {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #top #map-note {flex:1 1 210px;color:#475569;font-size:13px;line-height:1.35}
 #top .places input:focus {outline:2px solid #936315;outline-offset:2px}
+
+#top .address-field {position:relative}
+#top .suggestions {position:absolute;inset:calc(100% + 4px) 0 auto;z-index:12;background:white;color:#08182e;border:1px solid #c8bdab;border-radius:12px;box-shadow:0 8px 24px #08182e26;overflow:hidden}
+#top .suggestions ul {list-style:none;padding:0;margin:0;max-height:min(320px,38vh);overflow-y:auto;overscroll-behavior:contain}
+#top .suggestions li {padding:12px 14px;min-height:44px;cursor:pointer;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+#top .suggestions li+li {border-top:1px solid #ede9e3}
+#top .suggestions li:hover,#top .suggestions li[aria-selected=true] {box-shadow:inset 4px 0 #c18f32;background:#faf1dc}
+#top .attribution {font:14px/20px Arial,sans-serif;text-align:right;color:#444746;border-top:1px solid #ececec;padding:6px 12px}
+#top input[aria-busy=true] {cursor:progress}
+#top #next:disabled {opacity:.65;cursor:progress}
