@@ -51,6 +51,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 .bar .right{display:flex;gap:.6rem;align-items:center}.lang{font:inherit;font-size:.95rem;color:#13293F;background:#fff;border:1px solid #9FB1B9;border-radius:.4rem;padding:.45rem .5rem;min-height:2.5rem;width:auto}.lang option{color:#13293F;background:#fff}
 .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--surface);border-left:6px solid var(--amber);border-radius:.4rem}.price .amt{font-size:clamp(1.8rem,5vw,2.5rem);font-weight:800;font-stretch:85%}.price span:last-child{color:var(--muted)}.wa{display:block;text-align:center;text-decoration:none;font-weight:700;background:#25D366;color:#0B2A17;border-radius:.4rem;padding:.8rem 1rem;min-height:2.9rem}
 .maplink{font-size:.9rem;font-weight:600;color:var(--moss);margin-top:-.35rem}
+.mapbox{border-radius:.5rem;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:var(--bg)}.mapbox iframe{display:block;width:100%;height:100%;border:0}
 .cards{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
 .card{background:var(--surface);border-radius:.75rem;padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;border-top:6px solid var(--amber)}
 .card.main{border-top-color:var(--moss)}
@@ -160,8 +161,12 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
           <label><span data-i="11"></span><input name="fjoldi" id="f-fjoldi" type="number" min="1" max="20" value="1" required></label>
         </div>
         <label><span data-i="12"></span><input name="timi" id="f-timi" type="datetime-local" required></label>
-        <label><span data-i="13"></span><input name="stadur" id="f-stadur" required autocomplete="street-address"></label>
-        <a class="maplink" id="maplink" href="https://www.google.com/maps" data-i="49"></a>
+        <div class="row">
+          <label><span data-e="2"></span><input name="fra" id="f-fra" required autocomplete="street-address"></label>
+          <label><span data-e="3"></span><input name="til" id="f-til" required></label>
+        </div>
+        <div class="mapbox" id="mapbox" hidden><iframe id="mapframe" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <a class="maplink" id="maplink" href="https://www.google.com/maps" target="_blank" rel="noopener" data-e="4"></a>
         <div class="row">
           <label><span data-i="73"></span><input name="toskur" id="f-toskur" type="number" min="0" max="30" value="0"></label>
           <label class="chk"><input name="stoll" id="f-stoll" type="checkbox"><span data-i="72"></span></label>
@@ -326,7 +331,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   const T = window.GT, E = window.GE;
   const $ = id => document.getElementById(id);
   const form = $("book"), msg = $("msg"), sel = $("lang");
-  let cur = "en";
+  let cur = "en", mapReady = false;
 
   const ROUTES = [...form.elements.leid.options].map(o => [o.value, +o.dataset.i]);
   const STATUS = [["ny","Ný"],["stadfest","Staðfest"],["lokid","Lokið"],["haett","Hætt við"]];
@@ -347,6 +352,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     document.querySelectorAll("[data-e]").forEach(e => { e.textContent = E[l][e.getAttribute("data-e")]; });
     document.querySelectorAll("[data-n]").forEach(e => { e.textContent = money(+e.dataset.n, l); });
     if (!msg.dataset.keep) msg.textContent = a[15];
+    if (mapReady) setPreset();
     sel.value = l;
   }
   let start = "en";
@@ -360,7 +366,47 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   sel.addEventListener("change", () => { apply(sel.value); try { localStorage.setItem("lang", sel.value); } catch(e){} });
 
   const mapUrl = v => v ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v) : "https://www.google.com/maps";
-  form.elements.stadur.addEventListener("input", function(){ $("maplink").href = mapUrl(this.value.trim()); });
+  // Þekktir staðir: textinn í reitnum (á hverju tungumáli) -> leitarorð sem Google finnur örugglega.
+  const PLACES = { kef: [18, "Keflavík International Airport, Iceland"], bl: [39, "Blue Lagoon, Grindavík, Iceland"], rvk: [37, "Reykjavík, Iceland"], gc: [41, "Gullfoss, Iceland"] };
+  const GC_STOPS = ["Þingvellir National Park, Iceland", "Geysir, Iceland"];
+  const PRESET = {
+    "Frá Keflavíkurflugvelli": ["kef", ""], "Til Keflavíkurflugvallar": ["", "kef"],
+    "Keflavíkurflugvöllur → Bláa lónið": ["kef", "bl"], "Bláa lónið → Keflavíkurflugvöllur": ["bl", "kef"],
+    "Bláa lónið → Reykjavík": ["bl", ""], "Reykjavík → Bláa lónið": ["", "bl"],
+    "Gullni hringurinn (frá og til Reykjavíkur)": ["", "gc"], "Annað": ["", ""]
+  };
+  const placeName = k => T[cur][PLACES[k][0]];
+  const isPreset = v => Object.keys(PLACES).some(k => Object.keys(T).some(l => T[l][PLACES[k][0]] === v));
+  const query = v => { for (const k in PLACES) for (const l in T) if (T[l][PLACES[k][0]] === v) return [k, PLACES[k][1]]; return [null, v ? v + ", Iceland" : ""]; };
+  function routeLinks(fra, til){
+    const [, a] = query(fra.trim()), [kb, b] = query(til.trim());
+    const stops = kb === "gc" ? GC_STOPS : [];
+    const dir = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(a) + "&destination=" + encodeURIComponent(b) + (stops.length ? "&waypoints=" + encodeURIComponent(stops.join("|")) : "") + "&travelmode=driving";
+    const embed = "https://maps.google.com/maps?saddr=" + encodeURIComponent(a) + "&daddr=" + encodeURIComponent(stops.concat([b]).join(" to:")) + "&hl=" + (cur === "no" ? "no" : cur) + "&output=embed";
+    return { dir, embed, ok: !!(a && b) };
+  }
+  function setPreset(){
+    const p = PRESET[form.elements.leid.value] || ["", ""];
+    const F = $("f-fra"), Tl = $("f-til"), fv = F.value.trim(), tv = Tl.value.trim();
+    const uF = fv && !isPreset(fv) ? fv : "", uT = tv && !isPreset(tv) ? tv : "";
+    const nF = p[0] ? placeName(p[0]) : (uF || uT);
+    const nT = p[1] ? placeName(p[1]) : (uT && uT !== nF ? uT : (uF && uF !== nF ? uF : ""));
+    F.value = nF; Tl.value = nT;
+    drawMap();
+  }
+  let mapT = null, lastEmbed = "";
+  function drawMap(){
+    clearTimeout(mapT);
+    mapT = setTimeout(() => {
+      const r = routeLinks($("f-fra").value, $("f-til").value);
+      $("maplink").href = r.ok ? r.dir : mapUrl($("f-fra").value.trim() || $("f-til").value.trim());
+      $("mapbox").hidden = !r.ok;
+      if (r.ok && r.embed !== lastEmbed) { lastEmbed = r.embed; $("mapframe").src = r.embed; }
+    }, 700);
+  }
+  form.elements.leid.addEventListener("change", setPreset);
+  ["f-fra", "f-til"].forEach(id => $(id).addEventListener("input", drawMap));
+  mapReady = true; setPreset();
   const goBook = r => {
     if (r) form.elements.leid.value = r;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -402,7 +448,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
       "Leið: " + d.leid, "Nafn: " + d.nafn, "Sími: " + d.simi,
       "Flugnúmer: " + (d.flug || "-"), "Farþegar: " + d.fjoldi,
       "Ferðatöskur: " + d.toskur, "Barnabílstóll: " + (d.stoll ? "Já" + (d.aldur ? " (" + d.aldur + ")" : "") : "Nei"),
-      "Tími: " + d.timi, "Staður: " + d.stadur, "Kort: " + mapUrl(d.stadur),
+      "Tími: " + d.timi, "Frá: " + d.fra, "Til: " + d.til, "Leið á korti: " + routeLinks(d.fra, d.til).dir,
       "Athugasemd: " + (d.annad || "-"), "Tungumál: " + d.lang
     ].filter(Boolean);
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Fyrirspurn um akstur") + "&body=" + encodeURIComponent(lines.join("\n"));
@@ -415,7 +461,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     const d = {
       leid: f.leid.value, nafn: f.nafn.value.trim(), simi: f.simi.value.trim(), flug: f.flug.value.trim().toUpperCase(),
       fjoldi: +f.fjoldi.value || 1, toskur: +f.toskur.value || 0, stoll: f.stoll.checked, aldur: f.stoll.checked ? f.aldur.value.trim() : "",
-      timi: f.timi.value, stadur: f.stadur.value.trim(), annad: f.annad.value.trim(), lang: cur
+      timi: f.timi.value, fra: f.fra.value.trim(), til: f.til.value.trim(), stadur: (f.fra.value.trim() + " → " + f.til.value.trim()).slice(0, 300), annad: f.annad.value.trim(), lang: cur
     };
     const btn = $("send"); btn.disabled = true;
     let ref = null;
@@ -434,7 +480,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
       box.append(E[cur][0]); const b = document.createElement("b"); b.textContent = ref; box.append(b);
       const p = document.createElement("div"); p.className = "note"; p.textContent = T[cur][15]; box.append(p);
       msg.append(box);
-      form.reset(); $("aldur-l").hidden = true;
+      form.reset(); $("aldur-l").hidden = true; lastEmbed = ""; setPreset();
     } else {
       // Ef vistun mistekst: senda með tölvupósti eins og áður.
       msg.textContent = T[cur][16] + " " + EMAIL + " · +354 847 9999";
@@ -470,7 +516,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   function summary(d){
     return [d.ref, dayLabel(d.timi) + " kl. " + hm(d.timi), routeName(d.leid), d.nafn + (d.simi ? ", " + d.simi : ""),
       d.flug ? "Flug " + d.flug : "", d.fjoldi + " farþ." + (d.toskur ? ", " + d.toskur + " töskur" : ""),
-      d.stoll ? "Barnabílstóll" + (d.aldur ? " (" + d.aldur + ")" : "") : "", d.stadur ? "Staður: " + d.stadur : "",
+      d.stoll ? "Barnabílstóll" + (d.aldur ? " (" + d.aldur + ")" : "") : "", d.fra || d.til ? "Frá: " + d.fra + "\nTil: " + d.til + "\nKort: " + routeLinks(d.fra || "", d.til || "").dir : (d.stadur ? "Staður: " + d.stadur : ""),
       d.annad ? "Ath.: " + d.annad : "", d.driver ? "Bílstjóri: " + d.driver : "", d.verd ? "Verð: " + d.verd + " kr." : ""].filter(Boolean).join("\n");
   }
   async function copy(text, btn){
@@ -516,7 +562,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     el.querySelector(".fl").textContent = d.flug ? "Flug " + d.flug : "";
     el.querySelector(".px").textContent = (d.fjoldi || 1) + " farþegar" + (d.toskur ? " · " + d.toskur + " töskur" : "");
     el.querySelector(".ch").textContent = d.stoll ? "Barnabílstóll" + (d.aldur ? " (" + d.aldur + ")" : "") : "";
-    const pl = el.querySelector(".pl"); pl.textContent = d.stadur || ""; pl.href = mapUrl(d.stadur || "");
+    const pl = el.querySelector(".pl"); const hasFT = d.fra || d.til; pl.textContent = hasFT ? (d.fra || "?") + " → " + (d.til || "?") : (d.stadur || ""); pl.href = hasFT ? routeLinks(d.fra || "", d.til || "").dir : mapUrl(d.stadur || ""); pl.target = "_blank";
     el.querySelector(".cm").textContent = d.annad ? "Athugasemd viðskiptavinar: " + d.annad : "";
     setVal(el.querySelector(".st"), d.status || "ny");
     setVal(el.querySelector(".dr"), d.driver || "");
@@ -537,7 +583,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     $("a-stats").innerHTML = st.map(s => '<div class="stat' + (s[2] ? " hot" : "") + '"><b>' + s[1] + "</b><span>" + s[0] + "</span></div>").join("");
 
     let list = A.docs.filter(d => A.filter === "allar" ? true : A.filter === "virk" ? (d.status === "ny" || d.status === "stadfest") : d.status === A.filter);
-    if (A.q) list = list.filter(d => [d.nafn, d.simi, d.flug, d.ref, d.stadur, d.driver].join(" ").toLowerCase().includes(A.q));
+    if (A.q) list = list.filter(d => [d.nafn, d.simi, d.flug, d.ref, d.stadur, d.fra, d.til, d.driver].join(" ").toLowerCase().includes(A.q));
     list.sort((a, b) => (a.timi || "9").localeCompare(b.timi || "9"));
     A.shown = list;
 

@@ -54,3 +54,8 @@ grant select, insert, update, delete on public.bookings to authenticated;
 grant select on public.staff to authenticated;
 
 alter publication supabase_realtime add table public.bookings;
+
+-- 002: upphafsstaður og áfangastaður
+alter table public.bookings
+  add column fra text not null default '' check (char_length(fra) <= 300),
+  add column til text not null default '' check (char_length(til) <= 300);
