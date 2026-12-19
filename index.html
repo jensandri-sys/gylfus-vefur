@@ -367,6 +367,10 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   form.elements.leid.addEventListener("change", setPreset);
   ["f-fra", "f-til"].forEach(id => $(id).addEventListener("input", drawMap));
   mapReady = true; setPreset();
+  // Opinbert viðmót fyrir hönnunina (Codex): Google Maps-slóðir fyrir upphafsstað og áfangastað.
+  // gylfusRouteMap(fra, til) -> { embed, dir, ok }. embed = slóð fyrir <iframe>, dir = opna leiðina í Google Maps.
+  // Þekktir staðir á hvaða tungumáli sem er (t.d. "Keflavíkurflugvöllur", "Blue Lagoon") eru þýddir í örugg leitarorð.
+  window.gylfusRouteMap = (fra, til) => routeLinks(String(fra || ""), String(til || ""));
   const goBook = () => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
