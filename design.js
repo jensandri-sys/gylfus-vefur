@@ -34,9 +34,10 @@ function language(){
  places=[t[18],t[37],t[39],t[41],t[48]]
  $('#out').textContent=l[0];$('#back').textContent=l[1];$('#next').textContent=l[2]+'  →'
  origin.setAttribute('aria-label',GE[lang][2]);dest.setAttribute('aria-label',GE[lang][3])
- for(const [input, index, list, limit] of [[origin, from, '#start-places', 3], [dest, to, '#end-places', 4]]){
-   $(list).replaceChildren(...places.slice(0,limit).map(name => new Option(name,name)))
-   if(index !== 4) input.value = places[index]
+ for(const [input,index] of [[origin,from],[dest,to]]){
+   combos.get(input).close()
+   if(index !== 4 && !selected.has(input)) input.value = places[index]
+   $('#'+input.id+'-options').setAttribute('aria-label',input.getAttribute('aria-label'))
  }
  syncRoute()
  renderRateList()
@@ -56,8 +57,8 @@ function displayPrice(price){
  return price === null ? ask[lang] : money(price)
 }
 function renderPrices(){
- const price = rate(form.elements.leid.value, people.value)
- $('#fare').textContent = displayPrice(price)
+ const price = pending.size ? null : rate(form.elements.leid.value, people.value)
+ $('#fare').textContent = pending.size ? '…' : displayPrice(price)
  $('#unit').textContent = form.elements.leid.value === routeName('13') ? l[4] : l[3]
  $('#unit').hidden = price === null
  $('#fare').classList.toggle('ask', price === null)
@@ -124,17 +125,147 @@ function identify(value, limit){
  const index = codes.findIndex(code => Object.values(GT).some(words => normalize(words[code]) === key))
  return index < 0 ? 4 : index
 }
+const combos = new Map()
+const selected = new Map()
+const pending = new Set()
+function selection(field){
+ const item = selected.get(field)
+ return item?.address === field.value ? item : null
+}
+function setPending(field, busy){
+ if(busy) pending.add(field)
+ else pending.delete(field)
+ field.setAttribute('aria-busy', String(busy))
+ $('#next').disabled = pending.size > 0
+}
+function attachSuggestions(field){
+ const list = $('#'+field.id+'-options')
+ const panel = list.parentElement
+ let timer, revision = 0, request = 0, active = -1, rows = []
+ function close(){
+   clearTimeout(timer)
+   request++
+   panel.hidden = true
+   field.setAttribute('aria-expanded','false')
+   field.removeAttribute('aria-activedescendant')
+   list.replaceChildren()
+   active = -1
+   rows = []
+ }
+ function reset(){
+   close()
+   revision++
+   selected.delete(field)
+   setPending(field,false)
+ }
+ function highlight(index){
+   active = index
+   for(const [i,row] of Array.from(list.children).entries()){
+     row.setAttribute('aria-selected', String(i === active))
+   }
+   const row = list.children[active]
+   field.setAttribute('aria-activedescendant',row.id)
+   row.scrollIntoView({block:'nearest'})
+ }
+ async function choose(item){
+   reset()
+   field.value = item.text
+   if(!item.placeId){ syncRoute(); return }
+   const version = revision
+   setPending(field,true)
+   syncRoute()
+   let info, timeout
+   try {
+     info = await Promise.race([
+       window.gylfusPlaces.details(item.placeId,item.prediction,field.id),
+       new Promise(resolve=>{ timeout = setTimeout(()=>resolve(null),8000) })
+     ])
+   } catch { /* Free text remains usable if Google is unreachable. */ }
+   finally { clearTimeout(timeout) }
+   if(version !== revision) return
+   setPending(field,false)
+   if(info && field.value === item.text){
+     // Google may return only “235 Keflavík” for KEF. Use the same airport
+     // preset as the direction buttons so Maps routes to the terminal.
+     if(info.area === 'kef'){
+       field.value = places[0]
+     } else {
+       field.value = info.address || item.text
+       selected.set(field,{address:field.value,area:info.area})
+     }
+   }
+   syncRoute()
+ }
+ function show(items, google){
+   if(!items.length) return
+   rows = items
+   list.replaceChildren(...items.map((item,i)=>{
+     const row = document.createElement('li')
+     row.id = list.id+'-'+i
+     row.setAttribute('role','option')
+     row.setAttribute('aria-selected','false')
+     row.textContent = item.text
+     row.addEventListener('mousedown',event=>event.preventDefault())
+     row.addEventListener('click',()=>choose(item))
+     return row
+   }))
+   panel.querySelector('.attribution').hidden = !google
+   panel.hidden = false
+   field.setAttribute('aria-expanded','true')
+ }
+ function local(text){
+   return places.slice(0,field===origin?3:4)
+     .filter(name=>normalize(name).includes(normalize(text))).map(text=>({text}))
+ }
+ function input(event){
+   reset()
+   syncRoute(750)
+   if(event.isComposing) return
+   const text = field.value.trim()
+   if(text.length < 3){ show(local(text),false); return }
+   const ticket = request
+   timer = setTimeout(async()=>{
+     let items
+     try { items = await window.gylfusPlaces?.suggest(text,lang,field.id) }
+     catch { /* Keep the local destinations available. */ }
+     if(ticket !== request || document.activeElement !== field || field.value.trim() !== text) return
+     if(items?.length) show(items.slice(0,5),true)
+     else show(local(text),false)
+   },300)
+ }
+ field.addEventListener('input',input)
+ field.addEventListener('blur',close)
+ field.addEventListener('keydown',event=>{
+   if(event.isComposing) return
+   if(event.key === 'Escape'){
+     if(!panel.hidden) event.preventDefault()
+     close()
+   } else if(event.key === 'ArrowDown' || event.key === 'ArrowUp'){
+     event.preventDefault()
+     if(panel.hidden){ close(); show(local(''),false) }
+     const step = event.key === 'ArrowDown' ? 1 : -1
+     highlight(active < 0 ? (step===1 ? 0 : rows.length-1) : (active+step+rows.length)%rows.length)
+   } else if(event.key === 'Enter'){
+     if(active >= 0){ event.preventDefault(); choose(rows[active]) }
+     else close()
+   }
+ })
+ return {close,reset}
+}
+
 function syncRoute(delay=0){
  from = identify(origin.value,3)
  to = identify(dest.value,4)
  const fields = [origin,dest]
  const addresses = fields.map((field,i) => {
-   const place = [from,to][i]
+   const place = selection(field) ? 4 : [from,to][i]
    return place === 4 ? field.value.trim() : places[place]
  })
  const valid = addresses.every(Boolean) && normalize(addresses[0]) !== normalize(addresses[1])
+ const hints = {fraArea:selection(origin)?.area, tilArea:selection(dest)?.area}
  const code = valid && routeCodes[String(from)+to]
- const match = valid && !code && window.gylfusMatchRoute?.(...addresses)
+ const match = valid && (!code || hints.fraArea || hints.tilArea) &&
+   window.gylfusMatchRoute?.(...addresses,hints)
  const fallback = form.elements.leid.querySelector('[data-i="'+(code || 48)+'"]').value
  form.elements.leid.value = match?.leid || fallback
  $('#assumed').textContent = match?.assumed ? assumedNotes[lang] : ''
@@ -150,7 +281,7 @@ function syncRoute(delay=0){
  $('#map-note').textContent = mapNotes[lang]
  const frame = $('#mapframe'), link = $('#maplink'), hint = $('#map-hint')
  const route = window.gylfusRouteMap(...addresses)
- link.hidden = !valid
+ link.hidden = !valid || pending.size > 0
  if(valid) link.href = route.dir
  else link.removeAttribute('href')
  if(valid && frame.getAttribute('src') === route.embed){
@@ -161,7 +292,7 @@ function syncRoute(delay=0){
  frame.hidden = true
  hint.hidden = false
  hint.textContent = valid ? 'Google Maps …' : prompts[lang]
- if(!valid) return
+ if(!valid || pending.size) return
  mapTimer = setTimeout(()=>{
    frame.src = route.embed
    frame.hidden = false
@@ -169,19 +300,20 @@ function syncRoute(delay=0){
  },delay)
 }
 function route(a,b){
+ for(const combo of combos.values()) combo.reset()
  origin.value = places[a]
  dest.value = places[b]
  syncRoute()
 }
 for(const field of [origin,dest]){
- field.addEventListener('input',()=>syncRoute(750))
+ combos.set(field, attachSuggestions(field))
  field.addEventListener('change',()=>{
    const index = identify(field.value,field===origin ? 3 : 4)
-   if(index !== 4) field.value = places[index]
+   if(index !== 4 && !selection(field)) field.value = places[index]
    syncRoute()
  })
  field.addEventListener('keydown',event=>{
-   if(event.key === 'Enter' && !event.isComposing){
+   if(!event.defaultPrevented && event.key === 'Enter' && !event.isComposing){
      event.preventDefault()
      syncRoute()
      if(field === origin) dest.focus()
@@ -189,7 +321,11 @@ for(const field of [origin,dest]){
  })
 }
 function airport(atStart){
- const other = (atStart ? [dest,origin] : [origin,dest]).find(field=>field.value.trim() && [1,2,4].includes(identify(field.value,4)))
+ const other = (atStart ? [dest,origin] : [origin,dest]).find(field=>
+   field.value.trim() && selection(field)?.area !== 'kef' && [1,2,4].includes(identify(field.value,4)))
+ const chosen = other && selection(other)
+ for(const combo of combos.values()) combo.reset()
+ if(chosen) selected.set(atStart ? dest : origin,chosen)
  const address = other ? other.value : places[1]
  origin.value = atStart ? places[0] : address
  dest.value = atStart ? address : places[0]
@@ -205,6 +341,7 @@ people.onchange=renderPrices;$('#lang').addEventListener('change',language)
 all('.card').forEach(el=>el.onclick=()=>{const [a,b]=el.querySelector('[data-route]').dataset.route;route(+a,+b);$('#book').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
 
 function showDetails(){
+ if(pending.size) return
  date.min=new Date().toISOString().slice(0,16)
  syncRoute()
  if(!origin.reportValidity() || !dest.reportValidity() || !date.reportValidity())return
@@ -218,7 +355,7 @@ $('#next').onclick=showDetails
 form.addEventListener('submit',event=>{
  syncRoute()
  date.min=new Date().toISOString().slice(0,16)
- if(details.hidden){
+ if(details.hidden || pending.size){
    event.preventDefault()
    event.stopImmediatePropagation()
    showDetails()
