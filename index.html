@@ -325,6 +325,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="i18n.js"></script>
+<script src="pricing.js"></script>
 <script>
 {
   const EMAIL = "gylfi.global@gmail.com";
@@ -440,6 +441,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   // Supabase: gestir mega bara skrá nýjar bókanir; starfsmenn (innskráðir) sjá og breyta.
   let sb = null;
   try { sb = window.supabase.createClient(window.GYLFUS_CONFIG.url, window.GYLFUS_CONFIG.key); } catch(e) { sb = null; }
+  if (window.gylfusLoadPrices) window.gylfusLoadPrices(sb);
   const mkRef = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "G-"; for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random()*c.length)]; return s; };
 
   function mailto(d, ref){
@@ -503,6 +505,8 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     return k === t0 ? "Í dag, " + base : k === localDay(tm) ? "Á morgun, " + base : base.charAt(0).toUpperCase() + base.slice(1);
   };
   const hm = s => { if (!s) return "--:--"; const dt = new Date(s); return pad(dt.getHours()) + ":" + pad(dt.getMinutes()); };
+  const kr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " kr.";
+  const quoteText = d => d.verd_tilbod != null ? "Tilboð " + kr(d.verd_tilbod) : "Verð eftir tilboði";
   const routeName = v => { const r = ROUTES.find(x => x[0] === v); return r ? T.is[r[1]] : (v || "-"); };
 
   $("n-leid").innerHTML = ROUTES.map(r => "<option></option>").join("");
@@ -517,7 +521,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     return [d.ref, dayLabel(d.timi) + " kl. " + hm(d.timi), routeName(d.leid), d.nafn + (d.simi ? ", " + d.simi : ""),
       d.flug ? "Flug " + d.flug : "", d.fjoldi + " farþ." + (d.toskur ? ", " + d.toskur + " töskur" : ""),
       d.stoll ? "Barnabílstóll" + (d.aldur ? " (" + d.aldur + ")" : "") : "", d.fra || d.til ? "Frá: " + d.fra + "\nTil: " + d.til + "\nKort: " + routeLinks(d.fra || "", d.til || "").dir : (d.stadur ? "Staður: " + d.stadur : ""),
-      d.annad ? "Ath.: " + d.annad : "", d.driver ? "Bílstjóri: " + d.driver : "", d.verd ? "Verð: " + d.verd + " kr." : ""].filter(Boolean).join("\n");
+      d.annad ? "Ath.: " + d.annad : "", d.driver ? "Bílstjóri: " + d.driver : "", quoteText(d), d.verd ? "Umsamið verð: " + d.verd + " kr." : ""].filter(Boolean).join("\n");
   }
   async function copy(text, btn){
     const old = btn.textContent;
@@ -529,7 +533,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   function makeRow(id){
     const el = document.createElement("article"); el.className = "bk";
     el.innerHTML =
-      '<div class="t"><span class="when"></span><span class="route"></span><span class="tag src"></span><span class="ref"></span></div>' +
+      '<div class="t"><span class="when"></span><span class="route"></span><span class="tag src"></span><span class="tag qt"></span><span class="ref"></span></div>' +
       '<div class="who"><b class="nm"></b><a class="ph"></a><span class="fl"></span></div>' +
       '<div class="det"><span class="px"></span><span class="ch"></span><a class="pl" rel="noopener"></a></div>' +
       '<div class="det cm"></div>' +
@@ -563,6 +567,8 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     el.querySelector(".px").textContent = (d.fjoldi || 1) + " farþegar" + (d.toskur ? " · " + d.toskur + " töskur" : "");
     el.querySelector(".ch").textContent = d.stoll ? "Barnabílstóll" + (d.aldur ? " (" + d.aldur + ")" : "") : "";
     const pl = el.querySelector(".pl"); const hasFT = d.fra || d.til; pl.textContent = hasFT ? (d.fra || "?") + " → " + (d.til || "?") : (d.stadur || ""); pl.href = hasFT ? routeLinks(d.fra || "", d.til || "").dir : mapUrl(d.stadur || ""); pl.target = "_blank";
+    el.querySelector(".qt").textContent = quoteText(d);
+    el.querySelector(".vr").placeholder = d.verd_tilbod != null ? String(d.verd_tilbod) : "";
     el.querySelector(".cm").textContent = d.annad ? "Athugasemd viðskiptavinar: " + d.annad : "";
     setVal(el.querySelector(".st"), d.status || "ny");
     setVal(el.querySelector(".dr"), d.driver || "");
