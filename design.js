@@ -16,7 +16,13 @@ const ask = {
  fr:'Demander un devis', da:'Få et tilbud', no:'Be om et tilbud',
  es:'Solicita un presupuesto', ru:'Запросить цену'
 }
-const money=n=>document.querySelector('[data-n="'+n+'"]').textContent
+function money(n, l = lang){
+    const g = (sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    if (l === "is") return g(".") + " kr.";
+    if (l === "en") return "ISK " + g(",");
+    if (l === "fr" || l === "no" || l === "ru") return g("\u00a0") + " ISK";
+    return g(".") + " ISK";
+  }
 for(let i=1;i<=20;i++)people.add(new Option(i,i))
 function language(){
  lang=$('#lang').value;t=GT[lang];l=labels[lang]
@@ -30,6 +36,7 @@ function language(){
  origin.setAttribute('aria-label',GE[lang][2]);dest.setAttribute('aria-label',GE[lang][3])
  syncRoute()
  render()
+ renderRateList()
 }
 function render(){
  for(const [el,value] of [[origin,from],[dest,to]]){
@@ -39,13 +46,7 @@ function render(){
  }
  $('#out').classList.toggle('active',from===0);$('#back').classList.toggle('active',to===0)
  const tour=to===3,custom=from===4||to===4
- const count = Number(people.value)
- const outsideRange = tour ? count < 4 || count > 6 : count > 7
- const fare = tour ? 125000 : from+to===2 ? 14000 : 22500
- const price = custom || outsideRange ? 0 : fare
- $('#fare').textContent=price?money(price):ask[lang];$('#unit').textContent=price?(tour?l[4]:l[3]):''
- $('#unit').hidden=!price
- $('#fare').classList.toggle('ask',!price)
+ renderPrices()
  $('#out').setAttribute('aria-pressed',String(from===0))
  $('#back').setAttribute('aria-pressed',String(to===0))
  const nodes=[[21,47],[80,19],[39,55],[73,53],[50,38]]
@@ -61,6 +62,54 @@ function render(){
 }
 // Share the original form's translated route presets and address handling.
 const routeCodes = {'01':5,'10':6,'02':45,'20':50,'21':46,'12':51,'13':47}
+function routeName(key){
+ return form.elements.leid.querySelector('[data-i="'+routeCodes[key]+'"]').value
+}
+
+// Only pricing.js decides which passenger counts qualify for a fare.
+function rate(leid, count){
+ const price = window.gylfusPrice?.(leid, count)
+ return Number.isFinite(price) && price > 0 ? price : null
+}
+function displayPrice(price){
+ return price === null ? ask[lang] : money(price)
+}
+function renderPrices(){
+ const price = rate(form.elements.leid.value, people.value)
+ $('#fare').textContent = displayPrice(price)
+ $('#unit').textContent = to === 3 ? l[4] : l[3]
+ $('#unit').hidden = price === null
+ $('#fare').classList.toggle('ask', price === null)
+ $('#card-count').textContent = people.value
+ all('.amount[data-route]').forEach(card => {
+   card.textContent = displayPrice(rate(routeName(card.dataset.route), people.value))
+ })
+}
+
+// Group adjacent equal prices so a database update also refreshes the ranges.
+function renderRateList(){
+ const list = $('#rate-list')
+ list.replaceChildren()
+ for(const key of Object.keys(routeCodes)){
+   const name = routeName(key)
+   const bands = []
+   for(const option of people.options){
+     const price = rate(name, option.value)
+     const last = bands[bands.length - 1]
+     if(last && last.price === price) last.end = option.value
+     else bands.push({start:option.value, end:option.value, price})
+   }
+   const row = document.createElement('p')
+   const heading = document.createElement('strong')
+   heading.textContent = key === '13' ? places[3] : places[key[0]]+' → '+places[key[1]]
+   row.append(heading, document.createElement('br'), t[11]+' · ')
+   row.append(bands.map(({start,end,price})=>{
+     const range = start === end ? start : start+'–'+end
+     return range+' · '+displayPrice(price)
+   }).join('  /  '))
+   list.append(row)
+ }
+}
 function syncRoute(){
  const saved = [form.elements.fra,form.elements.til].map(field => field.value.trim())
  const code=routeCodes[String(from)+to] || 48
@@ -89,8 +138,12 @@ origin.onchange=()=>{let n=+origin.value;route(n,to===n||to===3?(n===0?1:0):to)}
 dest.onchange=()=>route(+dest.value===3?1:from,+dest.value)
 $('#out').onclick=()=>route(0,from===2||to===2?2:1)
 $('#back').onclick=()=>route(from===2||to===2?2:1,0)
-people.onchange=render;$('#lang').addEventListener('change',language)
-all('.card').forEach((el,i)=>el.onclick=()=>{route(i===2?1:0,i+1);$('#book').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
+window.addEventListener('gylfus:prices', () => {
+ renderPrices()
+ renderRateList()
+})
+people.onchange=renderPrices;$('#lang').addEventListener('change',language)
+all('.card').forEach(el=>el.onclick=()=>{const [a,b]=el.querySelector('[data-route]').dataset.route;route(+a,+b);$('#book').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
 all('.zoom button').forEach((el,i)=>el.onclick=()=>{zoom=Math.min(1.6,Math.max(1,zoom+(i?-.2:.2)));$('#art').style.transform='scale('+zoom+')'})
 
 function showDetails(){
