@@ -170,7 +170,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
         <label><span data-i="71"></span><textarea name="annad" id="f-annad" rows="2"></textarea></label>
         <input name="web" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
         <button class="send" id="send" type="submit" data-i="14"></button>
-        <a class="wa" href="https://wa.me/3548479999" data-i="44"></a>
+        <a class="wa" id="wa" href="https://wa.me/3548479999" target="_blank" rel="noopener" data-i="44"></a>
         <p class="note" id="msg" role="status"></p>
       </form>
     </div>
@@ -367,6 +367,19 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     setTimeout(() => $("f-timi").focus({ preventScroll: true }), reduce ? 0 : 450);
   };
+  // WhatsApp: opna appið beint; ef það er ekki uppsett, opna wa.me í nýjum flipa svo vefurinn haldist opinn.
+  $("wa").addEventListener("click", e => {
+    e.preventDefault();
+    let left = false;
+    const gone = () => { left = true; };
+    addEventListener("blur", gone, { once: true });
+    document.addEventListener("visibilitychange", gone, { once: true });
+    location.href = "whatsapp://send?phone=3548479999";
+    setTimeout(() => {
+      removeEventListener("blur", gone); document.removeEventListener("visibilitychange", gone);
+      if (!left && !document.hidden) window.open("https://wa.me/3548479999", "_blank", "noopener");
+    }, 1500);
+  });
   document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => goBook(b.dataset.r)));
   $("dock-book").addEventListener("click", () => goBook(null));
   if ("IntersectionObserver" in window) {
