@@ -9,7 +9,8 @@
 // Ef Google er ekki tiltækt skila föllin tómum lista / null, og formið virkar áfram með frjálsum texta.
 (function(){
   const KEY = (window.GYLFUS_CONFIG || {}).googleMapsKey;
-  let lib = null, token = null;
+  let lib = null;
+  const tokens = new Map();
 
   const ready = new Promise(resolve => {
     if (!KEY) return resolve(false);
@@ -31,25 +32,27 @@
   // 210–212 (Garðabær), 220–225 (Hafnarfjörður), 225 (Álftanes), 270–276 (Mosfellsbær).
   const capital = pc => { const n = +pc; return (n >= 101 && n <= 116) || (n >= 170 && n <= 172) || (n >= 200 && n <= 225) || (n >= 270 && n <= 276); };
 
-  async function suggest(input, lang){
+  async function suggest(input, lang, field = "default"){
     const q = String(input || "").trim();
     if (q.length < 3 || !(await ready)) return [];
     try {
-      if (!token) token = new lib.AutocompleteSessionToken();
+      if (!tokens.has(field)) tokens.set(field, new lib.AutocompleteSessionToken());
+      const token = tokens.get(field);
       const { suggestions } = await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-        input: q, sessionToken: token, includedRegionCodes: ["is"], language: lang || document.documentElement.lang || "is"
+        input: q, sessionToken: token, includedRegionCodes: ["is"], language: lang === "no" ? "nb" : (lang || document.documentElement.lang || "is")
       });
       return (suggestions || []).filter(s => s.placePrediction).slice(0, 5)
-        .map(s => ({ text: s.placePrediction.text.toString(), placeId: s.placePrediction.placeId }));
+        .map(s => ({ text: s.placePrediction.text.toString(), placeId: s.placePrediction.placeId, prediction: s.placePrediction }));
     } catch (e) { return []; }
   }
 
-  async function details(placeId){
+  async function details(placeId, prediction, field = "default"){
     if (!placeId || !(await ready)) return null;
     try {
-      const place = new lib.Place({ id: placeId });
+      // toPlace carries the session token from this exact prediction.
+      const place = prediction?.toPlace?.() || new lib.Place({ id: placeId });
+      tokens.delete(field);
       await place.fetchFields({ fields: ["formattedAddress", "addressComponents", "location", "types", "displayName"] });
-      token = null; // ein lota = tillögur + val
       const comp = place.addressComponents || [];
       const pc = (comp.find(c => (c.types || []).includes("postal_code")) || {}).longText || "";
       const types = place.types || [];
