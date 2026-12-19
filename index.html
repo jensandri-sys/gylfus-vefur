@@ -153,16 +153,17 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <svg viewBox="0 0 24 25"><path d="M4 21L7 6Q8 2 12 2H16Q20 2 18 7L15 15H20Q23 15 22 21ZM8 16L11 7"/></svg><span data-i="56"></span></div></div></div></div>
 <section id="routes" class="wrap">
 <h2 data-i="34"></h2>
+<p><span data-i="11"></span> · <strong id="card-count"></strong></p>
 <div class="cards">
 <button type="button" class="card">
 <div class="photo"></div>
-<h3>Keflavík → <span data-i="37"></span></h3><span class="amount" data-n="22500"></span><i>→</i></button>
+<h3>Keflavík → <span data-i="37"></span></h3><span class="amount" data-route="01"></span><i>→</i></button>
 <button type="button" class="card">
 <div class="photo"></div>
-<h3>Keflavík → <span data-i="39"></span></h3><span class="amount" data-n="14000"></span><i>→</i></button>
+<h3>Keflavík → <span data-i="39"></span></h3><span class="amount" data-route="02"></span><i>→</i></button>
 <button type="button" class="card">
 <div class="photo"></div>
-<h3><span data-i="41"></span></h3><span class="amount" data-n="125000"></span><i>→</i></button></div><details><summary data-i="62"></summary><p data-i="35"></p><p data-i="40"></p><p data-i="42"></p></details><p data-i="43"></p></section>
+<h3><span data-i="41"></span></h3><span class="amount" data-route="13"></span><i>→</i></button></div><details><summary data-i="62"></summary><p data-i="35"></p><p data-i="40"></p><p data-i="42"></p><div id="rate-list"></div></details><p data-i="43"></p></section>
 <section id="driver" style="padding-top:0">
     <div class="wrap">
       <h2 class="sec" data-i="83"></h2>
@@ -205,7 +206,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
       <div id="faq" class="faq">
         <details><summary data-i="58"></summary><p data-i="59"></p></details>
         <details><summary data-i="60"></summary><p data-i="61"></p></details>
-        <details><summary data-i="62"></summary><p data-i="63"></p></details>
+        <details><summary data-i="62"></summary><p data-i="63"></p><a href="#routes" data-i="34"></a></details>
         <details><summary data-i="64"></summary><p data-i="65"></p></details>
       </div>
     </div>
@@ -304,20 +305,12 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   const STATUS = [["ny","Ný"],["stadfest","Staðfest"],["lokid","Lokið"],["haett","Hætt við"]];
   const SLABEL = Object.fromEntries(STATUS);
 
-  function money(n, l){
-    const g = (sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-    if (l === "is") return g(".") + " kr.";
-    if (l === "en") return "ISK " + g(",");
-    if (l === "fr" || l === "no" || l === "ru") return g("\u00a0") + " ISK";
-    return g(".") + " ISK";
-  }
   function apply(l){
     cur = l; const a = T[l];
     document.documentElement.lang = l === "no" ? "nb" : l;
     document.querySelectorAll("[data-i]").forEach(e => { e.textContent = a[e.getAttribute("data-i")]; });
     document.querySelectorAll("[data-p]").forEach(e => { e.placeholder = a[e.getAttribute("data-p")]; });
     document.querySelectorAll("[data-e]").forEach(e => { e.textContent = E[l][e.getAttribute("data-e")]; });
-    document.querySelectorAll("[data-n]").forEach(e => { e.textContent = money(+e.dataset.n, l); });
     if (!msg.dataset.keep) msg.textContent = a[15];
     if (mapReady) setPreset();
     sel.value = l;
@@ -630,4 +623,3 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <script src="design.js"></script>
 </body>
 </html>
-
