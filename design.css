@@ -8,7 +8,17 @@
 #top button:hover {filter:brightness(.93)}
 #top .wrap {padding:0;width:92%;max-width:1320px;margin:auto}
 #top .hero, #top .dark, #top #driver {background:var(--navy);color:var(--paper)}
-#top .hero {background:linear-gradient(0deg,#08182e,transparent 16%),linear-gradient(90deg,#00142b88,transparent 65%),url(img/fjord.jpg) center/100% 100% no-repeat;min-height:clamp(450px,40vw,720px);padding-bottom:95px}
+#top .hero {
+  /* Keep the 3:1 photo proportional, even when a translation needs more lines. */
+  --photo-height:min(100%,42vw);
+  background:
+    linear-gradient(0deg,#08182e,transparent 16%),
+    linear-gradient(90deg,#00142bc9,#00142b80 38%,transparent 64%),
+    linear-gradient(#041730 calc(100% - var(--photo-height)),transparent calc(100% - var(--photo-height) + 7vw)),
+    url(img/xpeng-g9l.jpg) 87% bottom/auto var(--photo-height) no-repeat #041730;
+  min-height:clamp(450px,40vw,max(720px,34vw));
+  padding-bottom:95px
+}
 #top header, #top nav, #top .trust, #top .trust div, #top .price, #top .row, #top .tabs, #top .places, #top .quote-controls {display:flex;align-items:center;gap:1rem}
 #top header, #top nav, #top small, #top .trust {font:clamp(12px,1.12vw,17px) Georgia;letter-spacing:.13em;text-transform:uppercase}
 #top header {padding:1.6vw 0;gap:3vw}
@@ -66,7 +76,6 @@
 
 @media(max-width:950px){
 #top #quote {grid-template-columns:48% 1fr}
-#top .hero {background-size:cover,cover,auto 100%;background-position:75% center}
 #top .copy {max-width:55%}
 #top nav {display:none}
 #top .trust {letter-spacing:.04em}
@@ -76,7 +85,14 @@
 }
 
 @media(max-width:760px){
-#top .hero {background:linear-gradient(#041730 0%,#041730 41%,transparent 68%,transparent 92%,#08182e),url(img/fjord.jpg) right bottom/auto 55% no-repeat,#041730;min-height:0;padding-bottom:clamp(205px,48vw,290px)}
+#top .hero {
+  --photo-height:min(53%,80vw);
+  background:
+    linear-gradient(#041730 calc(100% - var(--photo-height)),transparent calc(100% - var(--photo-height) * .64),transparent 92%,#08182e),
+    url(img/xpeng-g9l.jpg) right bottom/auto var(--photo-height) no-repeat #041730;
+  min-height:0;
+  padding-bottom:clamp(205px,48vw,290px)
+}
 #top header {padding:18px 0;gap:9px}
 #top .brand {font-size:17px;letter-spacing:.25em}
 #top .tel {font-size:12px}
@@ -106,7 +122,6 @@
 #top .brand svg {width:55%}
 
 @media(max-width:950px) and (min-width:761px){
-#top .hero {background-position:right center;background-size:cover,cover,120% 100%}
 #top nav {display:flex}
 }
 
@@ -114,7 +129,6 @@
 #top .brand {width:6.7em}
 #top .tel {white-space:nowrap}
 #top #lang {padding:3px}
-#top .hero {background-size:cover,auto 53%}
 #top .trust div {min-width:0;overflow-wrap:anywhere}
 #top .trust {font-size:9px}
 }
