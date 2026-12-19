@@ -185,8 +185,14 @@ function attachSuggestions(field){
    if(version !== revision) return
    setPending(field,false)
    if(info && field.value === item.text){
-     field.value = info.address || item.text
-     selected.set(field,{address:field.value,area:info.area})
+     // Google may return only “235 Keflavík” for KEF. Use the same airport
+     // preset as the direction buttons so Maps routes to the terminal.
+     if(info.area === 'kef'){
+       field.value = places[0]
+     } else {
+       field.value = info.address || item.text
+       selected.set(field,{address:field.value,area:info.area})
+     }
    }
    syncRoute()
  }
