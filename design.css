@@ -35,10 +35,6 @@
 #top .tabs button {flex:1;border-radius:9px;padding:11px 2px;font-weight:bold;font-size:15px}
 #top .tabs .active {background:var(--navy);color:white}
 #top input, #top textarea, #top select {font-weight:400;min-width:0;width:100%;background:transparent;border:1px solid #aaa9a4;border-radius:8px;padding:9px;font-size:16px;min-height:44px}
-#top .places {padding-left:32px;position:relative;gap:10px}
-#top .places:before {content:'●';position:absolute;left:6px;top:8px;height:59px;background:linear-gradient(#0c2038,#0c2038) center bottom/1px 36px no-repeat}
-#top .places:after {content:'';width:10px;height:10px;border:4px solid;border-radius:50% 50% 50% 0;transform:rotate(-45deg);position:absolute;left:2px;bottom:15px}
-#top .places select {font-weight:bold}
 #top .row>* {flex:1;min-width:0}
 #top .quote-controls .row label:first-child {flex:1.7}
 #top label span {font-size:13px;display:block;margin-bottom:4px}
@@ -46,14 +42,6 @@
 #top .price strong {font-size:clamp(24px,2.65vw,40px)}
 #top #unit {border-left:1px solid #aaa;padding-left:12px;font-size:14px}
 #top .gold {width:100%;border-radius:8px;background:linear-gradient(115deg,#f6d996,#c79a46);font-size:23px;font-weight:bold;padding:15px}
-#top .map {position:relative;overflow:hidden;border-radius:54px 18px;background:#86b6ca}
-#top #art, #top #art svg {position:absolute;inset:0;width:100%;height:100%}
-#top #art {background:url(img/coast.jpg) center/100% 100%;transition:transform .3s;filter:saturate(.76)}
-#top circle {fill:#d19522;stroke:white;stroke-width:.4}
-#top #art b {position:absolute;background:var(--paper);border-radius:7px;border:1px solid;padding:2px 6px;transform:translate(-50%,14%);font-size:clamp(11px,1.3vw,20px);white-space:nowrap}
-#top .zoom {position:absolute;bottom:5%;right:4%;background:var(--paper);border-radius:12px}
-#top .zoom button {display:block;width:40px;height:38px;font-size:24px}
-#top .zoom button+button {border-top:1px solid #ccc}
 #top .trust {padding:2vw 0;justify-content:space-evenly;font-size:clamp(11px,1vw,16px)}
 #top .trust svg {width:33px;flex-shrink:0}
 #top .trust div+div {border-left:1px solid #bc9857;padding-left:4vw}
@@ -99,7 +87,6 @@
 #top #intro {font-size:16px}
 #top #quote {display:block;padding:16px;margin-top:-12px}
 #top .quote-controls {gap:11px}
-#top .map {margin-top:16px;aspect-ratio:1.46;border-radius:24px 10px}
 #top .trust {align-items:start;text-align:center;padding:22px 0;font-size:10px}
 #top .trust div {flex:1;flex-direction:column}
 #top .cards, #top .svc, #top .steps {grid-template-columns:1fr;gap:22px}
@@ -108,7 +95,6 @@
 #top input, #top select {padding:7px 4px}
 #top .price {gap:8px}
 #top .drv img {float:none;margin-bottom:16px}
-#top .zoom button {width:34px;height:32px}
 #top .photo {aspect-ratio:1.5}
 #top .quote-controls .row {flex-wrap:wrap}
 #top .quote-controls .row label:first-child {min-width:188px}
@@ -118,7 +104,6 @@
 }
 #top .brand {width:8em;flex-shrink:0}
 #top .brand svg {width:55%}
-#top #art svg {filter:drop-shadow(0 1px 1px #52330e55)}
 
 @media(max-width:950px) and (min-width:761px){
 #top .hero {background-position:right center;background-size:cover,cover,120% 100%}
@@ -141,8 +126,6 @@
 #top #ride-details { display:grid;gap:1rem;background:var(--paper);color:var(--navy);border-radius:18px;padding:clamp(16px,3vw,36px);margin-top:18px;scroll-margin:20px }
 #top #ride-details .row {align-items:end}
 #top #ride-details .send {background:linear-gradient(115deg,#f6d996,#c79a46);color:var(--navy)}
-#top #ride-details .mapbox {max-height:300px;width:100%}
-#top #ride-details .maplink {text-decoration:underline}
 #top #ride-details .wa {display:block}
 #top #routes details {margin-top:24px}
 #top #quote {scroll-margin:20px}
@@ -151,9 +134,7 @@
 #top #fare.ask {font:17px/1.4 Arial,sans-serif;letter-spacing:normal}
 #top #lang {min-width:55px}
 
-@media(prefers-reduced-motion:reduce){
-#top #art {transition:none}
-}
+
 
 
 footer,.dock{--hero-bg:#08182e;--hero-ink:#fcf6eb;--amber:#ebc477}
@@ -161,3 +142,20 @@ footer,.dock{--hero-bg:#08182e;--hero-ink:#fcf6eb;--amber:#ebc477}
 
 #top #lang{color-scheme:dark}
 #top #lang option{background:white;color:#08182e}
+
+#top .places {gap:9px}
+#top .places label {gap:0}
+#top .places input {font-weight:600;padding-inline:12px}
+#top .map {display:flex;flex-direction:column;min-width:0;gap:10px}
+#top .map-view {position:relative;flex:1;min-height:380px;overflow:hidden;border:1px solid #d4c8b4;border-radius:16px;background:#ece8df}
+#top #mapframe {position:absolute;inset:0;width:100%;height:100%;border:0}
+#top #map-hint {position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#37475c}
+#top #maplink {text-decoration:underline;text-underline-offset:4px;font-size:14px;font-weight:600;padding:4px}
+@media(max-width:760px){
+ #top .map {margin-top:16px}
+ #top .map-view {min-height:340px;height:43vh;flex:none}
+}
+
+#top .map-caption {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#top #map-note {flex:1 1 210px;color:#475569;font-size:13px;line-height:1.35}
+#top .places input:focus {outline:2px solid #936315;outline-offset:2px}

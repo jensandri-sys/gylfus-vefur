@@ -32,8 +32,6 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 @media (min-width:52rem){.row{grid-template-columns:1fr 1fr}}
 
 .wa{display:block;text-align:center;text-decoration:none;font-weight:700;background:#25D366;color:#0B2A17;border-radius:.4rem;padding:.8rem 1rem;min-height:2.9rem}
-.maplink{font-size:.9rem;font-weight:600;color:var(--moss);margin-top:-.35rem}
-.mapbox{border-radius:.5rem;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:var(--bg)}.mapbox iframe{display:block;width:100%;height:100%;border:0}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:.5rem;padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom,0px));background:var(--hero-bg);box-shadow:0 -4px 16px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .25s}
 .dock.on{transform:none}
 .dock .send{flex:1}.dock .call{display:grid;place-items:center;min-height:2.9rem}
@@ -70,7 +68,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 .tag{display:inline-block;font-size:.8rem;font-weight:700;padding:.1rem .5rem;border-radius:.3rem;background:var(--bg)}
 .empty{background:var(--surface);border-radius:.75rem;padding:1.5rem;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="design.css?v=maps1">
 </head>
 <body><main id="top">
 <div class="hero">
@@ -91,8 +89,14 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <button type="button" id="out"></button>
 <button type="button" id="back"></button></div>
 <div class="places">
-<select id="origin" aria-label="From"></select>
-<select id="dest" aria-label="To"></select></div>
+  <label><span data-e="2"></span>
+    <input id="origin" name="fra" type="search" list="start-places" autocomplete="off" required maxlength="240">
+  </label>
+  <label><span data-e="3"></span>
+    <input id="dest" name="til" type="search" list="end-places" autocomplete="off" required maxlength="240">
+  </label>
+  <datalist id="start-places"></datalist><datalist id="end-places"></datalist>
+</div>
 <div class="row">
 <label><span data-i="12"></span><input type="datetime-local" name="timi" id="f-timi" required></label>
 <label><span data-i="11"></span>
@@ -100,11 +104,13 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <div class="price"><strong id="fare" aria-live="polite"></strong><span id="unit"></span></div>
 <button type="button" class="gold" id="next" aria-expanded="false" aria-controls="ride-details"></button></div>
 <div class="map">
-<div id="art" aria-hidden="true">
-<svg viewBox="0 0 100 75" preserveAspectRatio="none"><path id="line" fill="none" stroke="white" stroke-width="1.6"/><path id="goldline" fill="none" stroke="#be8319" stroke-width=".95"/><circle id="start" r="1.6"/><circle id="end" r="1.6"/></svg><b id="a"></b><b id="b"></b></div>
-<div class="zoom">
-<button type="button" aria-label="Zoom in">+</button>
-<button type="button" aria-label="Zoom out">−</button></div></div></div>
+  <div class="map-view">
+    <p id="map-hint" role="status"></p>
+    <iframe hidden id="mapframe" title="Google Maps" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <div class="map-caption"><span id="map-note"></span>
+  <a id="maplink" hidden target="_blank" rel="noopener"><span data-e="4"></span> ↗</a></div>
+</div></div>
 <div id="ride-details" hidden>
 <label hidden><span data-i="4"></span>
           <select name="leid" id="f-leid">
@@ -127,12 +133,6 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
           
         </div>
         
-        <div class="row">
-          <label><span data-e="2"></span><input name="fra" id="f-fra" required autocomplete="street-address"></label>
-          <label><span data-e="3"></span><input name="til" id="f-til" required></label>
-        </div>
-        <div class="mapbox" id="mapbox" hidden><iframe id="mapframe" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-        <a class="maplink" id="maplink" href="https://www.google.com/maps" target="_blank" rel="noopener" data-e="4"></a>
         <div class="row">
           <label><span data-i="73"></span><input name="toskur" id="f-toskur" type="number" min="0" max="30" value="0"></label>
           <label class="chk"><input name="stoll" id="f-stoll" type="checkbox"><span data-i="72"></span></label>
@@ -299,7 +299,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   const T = window.GT, E = window.GE;
   const $ = id => document.getElementById(id);
   const form = $("book"), msg = $("msg"), sel = $("lang");
-  let cur = "en", mapReady = false;
+  let cur = "en";
 
   const ROUTES = [...form.elements.leid.options].map(o => [o.value, +o.dataset.i]);
   const STATUS = [["ny","Ný"],["stadfest","Staðfest"],["lokid","Lokið"],["haett","Hætt við"]];
@@ -312,7 +312,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     document.querySelectorAll("[data-p]").forEach(e => { e.placeholder = a[e.getAttribute("data-p")]; });
     document.querySelectorAll("[data-e]").forEach(e => { e.textContent = E[l][e.getAttribute("data-e")]; });
     if (!msg.dataset.keep) msg.textContent = a[15];
-    if (mapReady) setPreset();
+
     sel.value = l;
   }
   let start = "en";
@@ -329,44 +329,15 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   // Þekktir staðir: textinn í reitnum (á hverju tungumáli) -> leitarorð sem Google finnur örugglega.
   const PLACES = { kef: [18, "Keflavík International Airport, Iceland"], bl: [39, "Blue Lagoon, Grindavík, Iceland"], rvk: [37, "Reykjavík, Iceland"], gc: [41, "Gullfoss, Iceland"] };
   const GC_STOPS = ["Þingvellir National Park, Iceland", "Geysir, Iceland"];
-  const PRESET = {
-    "Frá Keflavíkurflugvelli": ["kef", ""], "Til Keflavíkurflugvallar": ["", "kef"],
-    "Keflavíkurflugvöllur → Bláa lónið": ["kef", "bl"], "Bláa lónið → Keflavíkurflugvöllur": ["bl", "kef"],
-    "Bláa lónið → Reykjavík": ["bl", ""], "Reykjavík → Bláa lónið": ["", "bl"],
-    "Gullni hringurinn (frá og til Reykjavíkur)": ["", "gc"], "Annað": ["", ""]
-  };
-  const placeName = k => T[cur][PLACES[k][0]];
-  const isPreset = v => Object.keys(PLACES).some(k => Object.keys(T).some(l => T[l][PLACES[k][0]] === v));
   const query = v => { for (const k in PLACES) for (const l in T) if (T[l][PLACES[k][0]] === v) return [k, PLACES[k][1]]; return [null, v ? v + ", Iceland" : ""]; };
   function routeLinks(fra, til){
     const [, a] = query(fra.trim()), [kb, b] = query(til.trim());
-    const stops = kb === "gc" ? GC_STOPS : [];
-    const dir = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(a) + "&destination=" + encodeURIComponent(b) + (stops.length ? "&waypoints=" + encodeURIComponent(stops.join("|")) : "") + "&travelmode=driving";
-    const embed = "https://maps.google.com/maps?saddr=" + encodeURIComponent(a) + "&daddr=" + encodeURIComponent(stops.concat([b]).join(" to:")) + "&hl=" + (cur === "no" ? "no" : cur) + "&output=embed";
+    const stops = kb === "gc" ? [...GC_STOPS, b] : [];
+    const end = kb === "gc" ? a : b;
+    const dir = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(a) + "&destination=" + encodeURIComponent(end) + (stops.length ? "&waypoints=" + encodeURIComponent(stops.join("|")) : "") + "&travelmode=driving";
+    const embed = "https://maps.google.com/maps?saddr=" + encodeURIComponent(a) + "&daddr=" + encodeURIComponent(stops.concat([end]).join(" to:")) + "&hl=" + (cur === "no" ? "no" : cur) + "&dirflg=d&units=metric&output=embed";
     return { dir, embed, ok: !!(a && b) };
   }
-  function setPreset(){
-    const p = PRESET[form.elements.leid.value] || ["", ""];
-    const F = $("f-fra"), Tl = $("f-til"), fv = F.value.trim(), tv = Tl.value.trim();
-    const uF = fv && !isPreset(fv) ? fv : "", uT = tv && !isPreset(tv) ? tv : "";
-    const nF = p[0] ? placeName(p[0]) : (uF || uT);
-    const nT = p[1] ? placeName(p[1]) : (uT && uT !== nF ? uT : (uF && uF !== nF ? uF : ""));
-    F.value = nF; Tl.value = nT;
-    drawMap();
-  }
-  let mapT = null, lastEmbed = "";
-  function drawMap(){
-    clearTimeout(mapT);
-    mapT = setTimeout(() => {
-      const r = routeLinks($("f-fra").value, $("f-til").value);
-      $("maplink").href = r.ok ? r.dir : mapUrl($("f-fra").value.trim() || $("f-til").value.trim());
-      $("mapbox").hidden = !r.ok;
-      if (r.ok && !$("ride-details").hidden && r.embed !== lastEmbed) { lastEmbed = r.embed; $("mapframe").src = r.embed; }
-    }, 700);
-  }
-  form.elements.leid.addEventListener("change", setPreset);
-  ["f-fra", "f-til"].forEach(id => $(id).addEventListener("input", drawMap));
-  mapReady = true; setPreset();
   // Opinbert viðmót fyrir hönnunina (Codex): Google Maps-slóðir fyrir upphafsstað og áfangastað.
   // gylfusRouteMap(fra, til) -> { embed, dir, ok }. embed = slóð fyrir <iframe>, dir = opna leiðina í Google Maps.
   // Þekktir staðir á hvaða tungumáli sem er (t.d. "Keflavíkurflugvöllur", "Blue Lagoon") eru þýddir í örugg leitarorð.
@@ -443,7 +414,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
       box.append(E[cur][0]); const b = document.createElement("b"); b.textContent = ref; box.append(b);
       const p = document.createElement("div"); p.className = "note"; p.textContent = T[cur][15]; box.append(p);
       msg.append(box);
-      form.reset(); $("aldur-l").hidden = true; lastEmbed = ""; setPreset();
+      form.reset(); $("aldur-l").hidden = true;
     } else {
       // Ef vistun mistekst: senda með tölvupósti eins og áður.
       msg.textContent = T[cur][16] + " " + EMAIL + " · +354 847 9999";
@@ -624,6 +595,6 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 }
 </script>
 <datalist id="drv-list"><option value="Gylfi Ásbjörnsson"></option></datalist>
-<script src="design.js?v=b20e3f3"></script>
+<script src="design.js?v=maps1"></script>
 </body>
 </html>
