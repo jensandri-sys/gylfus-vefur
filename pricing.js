@@ -42,3 +42,33 @@
     } catch (e) { /* halda sjálfgefnum verðum */ }
   };
 })();
+
+// gylfusMatchRoute(fra, til) -> { leid, from, to, assumed }
+// Varpar frjálsum texta (upphafsstaður/áfangastaður, á hvaða tungumáli sem er) á þekkta leið,
+// svo gylfusPrice(leid, farþegar) gefi rétt verð. Óþekkt pörun -> leid "Annað" (verð eftir tilboði).
+// from/to: "kef" | "bl" | "gc" | "cap" (höfuðborgarsvæðið, staðfest) | "out" (utan höfuðborgarsvæðis) | "addr" (óþekkt heimilisfang) | "" (tómt).
+// assumed = true þegar óþekkt heimilisfang er talið vera á höfuðborgarsvæðinu (starfsmaður staðfestir verð).
+(function(){
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ð/g, "d").replace(/þ/g, "th").replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a");
+  const KEF = /(\b(kef|keflavik\w*|leifsstod\w*|flugv\w*|airport|aeroport|flughafen|aeropuerto|lufthavn\w*|flyplass\w*)|аэропорт|кефлавик)/;
+  const BL = /(blaa lon\w*|blue lagoon|lagon bleu|blaue lagune|laguna azul|bla lagune|голуб\S* лагун)/;
+  const GC = /(gullni hring\w*|gullna hring\w*|golden circle|cercle d.or|circulo dorado|gyldne cirkel|gylne sirkel|золото\S* кольц)/;
+  const CAP = /(reykjav\w*|reikiavik|рейкьявик|реикьявик|kopavog\w*|hafnarfj\w*|hafnarfir\w*|gardab\w*|mosfellsb\w*|seltjarnarnes\w*|alftanes\w*|\b1\d\d\b|\b2[01]\d\b|\b22[0-5]\b|\b27[0-6]\b)/;
+  // Algengir staðir utan höfuðborgarsvæðisins: aldrei verð á höfuðborgarverði.
+  const OUT = /(akureyr\w*|selfoss\w*|\bvik\b|hella\b|hvolsvoll\w*|husavik\w*|egilsstad\w*|isafjord\w*|borgarnes\w*|akranes\w*|\bhofn\b|grindavik\w*|reykjanesbae\w*|njardvik\w*|sandgerd\w*|hveragerd\w*|thorlakshofn\w*|stykkisholm\w*|siglufjord\w*)/;
+  const kind = s => { const t = norm(s).trim(); if (!t) return ""; if (GC.test(t)) return "gc"; if (BL.test(t)) return "bl"; if (KEF.test(t)) return "kef"; if (OUT.test(t)) return "out"; if (CAP.test(t)) return "cap"; return "addr"; };
+  const city = k => k === "cap" || k === "addr";
+  window.gylfusMatchRoute = function(fra, til){
+    const a = kind(fra), b = kind(til);
+    let leid = "Annað";
+    if (b === "gc" || (a === "gc" && city(b))) leid = "Gullni hringurinn (frá og til Reykjavíkur)";
+    else if (a === "kef" && city(b)) leid = "Frá Keflavíkurflugvelli";
+    else if (city(a) && b === "kef") leid = "Til Keflavíkurflugvallar";
+    else if (a === "kef" && b === "bl") leid = "Keflavíkurflugvöllur → Bláa lónið";
+    else if (a === "bl" && b === "kef") leid = "Bláa lónið → Keflavíkurflugvöllur";
+    else if (a === "bl" && city(b)) leid = "Bláa lónið → Reykjavík";
+    else if (city(a) && b === "bl") leid = "Reykjavík → Bláa lónið";
+    const assumed = leid !== "Annað" && (a === "addr" || b === "addr");
+    return { leid, from: a, to: b, assumed };
+  };
+})();
