@@ -19,7 +19,7 @@ a{color:inherit} .wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem} :focus-v
 header.top{background:#fff;color:#13293F;border-bottom:1px solid #C9D5D9}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;gap:1rem}
 .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-stretch:90%;font-size:1.15rem;text-decoration:none;letter-spacing:.01em;min-height:3.25rem}
-.brand svg{width:2.6rem;height:2.6rem;flex:none}
+.logo{display:block;height:4.25rem;width:auto}
 .brand b{font-size:1.5rem;font-stretch:80%;line-height:1}.brand small{display:block;font-weight:600;font-size:.75rem;color:#4E626D;font-stretch:100%}
 .call{background:var(--amber);color:var(--on-amber);font-weight:700;text-decoration:none;padding:.55rem 1rem;border-radius:.4rem;white-space:nowrap}
 .hero{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 0}
@@ -51,11 +51,25 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 .bar .right{display:flex;gap:.6rem;align-items:center}.lang{font:inherit;font-size:.95rem;color:#13293F;background:#fff;border:1px solid #9FB1B9;border-radius:.4rem;padding:.45rem .5rem;min-height:2.5rem;width:auto}.lang option{color:#13293F;background:#fff}
 .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--surface);border-left:6px solid var(--amber);border-radius:.4rem}.price .amt{font-size:clamp(1.8rem,5vw,2.5rem);font-weight:800;font-stretch:85%}.price span:last-child{color:var(--muted)}.wa{display:block;text-align:center;text-decoration:none;font-weight:700;background:#25D366;color:#0B2A17;border-radius:.4rem;padding:.8rem 1rem;min-height:2.9rem}
 .maplink{font-size:.9rem;font-weight:600;color:var(--moss);margin-top:-.35rem}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--surface);border-radius:.75rem;padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;border-top:6px solid var(--amber)}
+.card.main{border-top-color:var(--moss)}
+.card h3{margin:0;font-size:1.3rem;font-stretch:90%}
+.card .amt{margin:0;font-size:clamp(1.8rem,5vw,2.4rem);font-weight:800;font-stretch:85%;line-height:1.1}
+.card p{margin:0;color:var(--muted);font-size:.95rem}.card .amt{color:var(--ink)}
+.card .pick{margin-top:auto}
+@media (min-width:52rem){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:.5rem;padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom,0px));background:var(--hero-bg);box-shadow:0 -4px 16px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .25s}
+.dock.on{transform:none}
+.dock .send{flex:1}.dock .call{display:grid;place-items:center;min-height:2.9rem}
+@media (min-width:52rem){.dock{display:none}}
+@media (prefers-reduced-motion:reduce){.dock{transition:none}}
 .trust{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}.trust li{padding:.9rem 1rem;background:var(--surface);border-left:6px solid var(--amber);border-radius:.4rem;font-weight:600}
 .faq details{border-top:1px solid var(--line);padding:.9rem 0}.faq details:last-child{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:700;font-stretch:90%}.faq p{margin:.6rem 0 0;color:var(--muted);max-width:40rem}
 @media (min-width:52rem){.trust{grid-template-columns:1fr 1fr}.trust li:last-child:nth-child(odd){grid-column:1/-1}}
 .terms{margin:0 0 2rem;padding-left:1.25rem;max-width:40rem}.terms li{margin:.4rem 0}.sub{margin:0 0 .5rem;font-size:1.2rem;font-stretch:90%}.priv{margin:0;color:var(--muted);max-width:40rem}
 .drivers{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem;grid-template-columns:minmax(0,1fr)}.drv{background:var(--surface);border-radius:.75rem;overflow:hidden;padding-bottom:1rem}
+.drv img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 25%}
 .drv .av{display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(160deg,#5AA7D3,#13293F);color:#fff;font-size:3rem;font-weight:800;font-stretch:80%}
 .drv h3{margin:.9rem 1rem .25rem;font-size:1.2rem;font-stretch:90%}.drv p{margin:.15rem 1rem 0;color:var(--muted);font-size:.95rem}
 @media (min-width:52rem){.drivers{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -95,8 +109,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="Gylfus ehf.">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#13293F"/><path d="M8 31h32l-3-9c-.6-1.8-2.2-3-4-3H15c-1.8 0-3.4 1.2-4 3z" fill="#5AA7D3"/><rect x="6" y="30" width="36" height="7" rx="3" fill="#EEF3F4"/><circle cx="15" cy="37" r="3.5" fill="#13293F"/><circle cx="33" cy="37" r="3.5" fill="#13293F"/><rect x="19" y="12" width="10" height="4" rx="1" fill="#EEF3F4"/></svg>
-      <span><b>Gylfus</b><small>Keflavík · Reykjavík</small></span>
+      <img class="logo" src="img/logo.png" width="320" height="226" alt="Gylfus ehf. Airport Transfers">
     </a>
     <div class="right">
       <select id="lang" class="lang" aria-label="Language">
@@ -176,7 +189,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     <div class="wrap">
       <h2 class="sec" data-i="83"></h2>
       <ul class="drivers">
-        <li class="drv"><div class="av" aria-hidden="true">G</div><h3>Gylfi</h3><p data-i="84"></p><p data-i="85"></p></li>
+        <li class="drv"><img src="img/gylfi.jpg" width="520" height="520" alt="Gylfi" loading="lazy"><h3>Gylfi</h3><p data-i="84"></p><p data-i="85"></p></li>
         <li class="drv"><div class="av" aria-hidden="true">Gylfus</div><h3>Bílstjóri 2</h3><p data-i="86"></p><p data-i="87"></p></li>
         <li class="drv"><div class="av" aria-hidden="true">GÁ</div><h3>Gylfi Ásbjörnsson</h3><p data-i="88"></p><p data-i="89"></p></li>
       </ul>
@@ -197,11 +210,10 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   <section style="padding-top:0">
     <div class="wrap">
       <h2 class="sec" data-i="34"></h2>
-      <div class="price"><span class="amt" data-i="36"></span><span data-i="35"></span></div>
-      <ul class="svc">
-        <li><h3 data-i="37"></h3><p data-i="38"></p></li>
-        <li><h3 data-i="39"></h3><p data-i="40"></p></li>
-        <li><h3 data-i="41"></h3><p data-i="42"></p></li>
+      <ul class="cards">
+        <li class="card main"><h3 data-i="37"></h3><p class="amt" data-n="22500"></p><p data-i="35"></p><button type="button" class="send pick" data-r="Frá Keflavíkurflugvelli" data-e="1"></button></li>
+        <li class="card"><h3 data-i="39"></h3><p class="amt" data-n="14000"></p><p data-i="40"></p><button type="button" class="send pick" data-r="Keflavíkurflugvöllur → Bláa lónið" data-e="1"></button></li>
+        <li class="card"><h3 data-i="41"></h3><p class="amt" data-n="125000"></p><p data-i="42"></p><button type="button" class="send pick" data-r="Gullni hringurinn (frá og til Reykjavíkur)" data-e="1"></button></li>
       </ul>
       <p class="note" style="margin-top:1rem" data-i="43"></p>
     </div>
@@ -294,6 +306,8 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   </div>
 </div>
 
+<div class="dock" id="dock" aria-hidden="true"><button type="button" class="send" id="dock-book" data-i="3" tabindex="-1"></button><a class="call" href="tel:+3548479999" data-i="0" tabindex="-1"></a></div>
+
 <footer>
   <div class="wrap">
     <p>Gylfus ehf. · Kt. / ID: 690426-0560</p>
@@ -319,11 +333,20 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   const STATUS = [["ny","Ný"],["stadfest","Staðfest"],["lokid","Lokið"],["haett","Hætt við"]];
   const SLABEL = Object.fromEntries(STATUS);
 
+  function money(n, l){
+    const g = (sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    if (l === "is") return g(".") + " kr.";
+    if (l === "en") return "ISK " + g(",");
+    if (l === "fr" || l === "no" || l === "ru") return g("\u00a0") + " ISK";
+    return g(".") + " ISK";
+  }
   function apply(l){
     cur = l; const a = T[l];
     document.documentElement.lang = l === "no" ? "nb" : l;
     document.querySelectorAll("[data-i]").forEach(e => { e.textContent = a[e.getAttribute("data-i")]; });
     document.querySelectorAll("[data-p]").forEach(e => { e.placeholder = a[e.getAttribute("data-p")]; });
+    document.querySelectorAll("[data-e]").forEach(e => { e.textContent = E[l][e.getAttribute("data-e")]; });
+    document.querySelectorAll("[data-n]").forEach(e => { e.textContent = money(+e.dataset.n, l); });
     if (!msg.dataset.keep) msg.textContent = a[15];
     sel.value = l;
   }
@@ -339,6 +362,21 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 
   const mapUrl = v => v ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v) : "https://www.google.com/maps";
   form.elements.stadur.addEventListener("input", function(){ $("maplink").href = mapUrl(this.value.trim()); });
+  const goBook = r => {
+    if (r) form.elements.leid.value = r;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    setTimeout(() => $("f-timi").focus({ preventScroll: true }), reduce ? 0 : 450);
+  };
+  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => goBook(b.dataset.r)));
+  $("dock-book").addEventListener("click", () => goBook(null));
+  if ("IntersectionObserver" in window) {
+    const dock = $("dock"); let formSeen = true, footSeen = false;
+    const upd = () => { const on = !formSeen && !footSeen && location.hash !== "#admin"; dock.classList.toggle("on", on); dock.setAttribute("aria-hidden", String(!on)); dock.querySelectorAll("button,a").forEach(x => x.tabIndex = on ? 0 : -1); };
+    const io = new IntersectionObserver(es => { es.forEach(en => { if (en.target === form) formSeen = en.isIntersecting; else footSeen = en.isIntersecting; }); upd(); });
+    io.observe(form); io.observe(document.querySelector("footer"));
+    addEventListener("hashchange", upd);
+  }
   $("f-stoll").addEventListener("change", function(){ $("aldur-l").hidden = !this.checked; });
 
   // Supabase: gestir mega bara skrá nýjar bókanir; starfsmenn (innskráðir) sjá og breyta.
