@@ -72,7 +72,8 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 .drv img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 25%}
 .drv .av{display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(160deg,#5AA7D3,#13293F);color:#fff;font-size:3rem;font-weight:800;font-stretch:80%}
 .drv h3{margin:.9rem 1rem .25rem;font-size:1.2rem;font-stretch:90%}.drv p{margin:.15rem 1rem 0;color:var(--muted);font-size:.95rem}
-@media (min-width:52rem){.drivers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.drivers.one{max-width:24rem}
+@media (min-width:52rem){.drivers{grid-template-columns:repeat(3,minmax(0,1fr))}.drivers.one{grid-template-columns:minmax(0,1fr)}}
 
 /* Bókunarborð */
 #admin{padding:2rem 0 4rem}
@@ -188,9 +189,7 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
   <section style="padding-top:0">
     <div class="wrap">
       <h2 class="sec" data-i="83"></h2>
-      <ul class="drivers">
-        <li class="drv"><div class="av" aria-hidden="true">G</div><h3>Gylfi</h3><p data-i="84"></p><p data-i="85"></p></li>
-        <li class="drv"><div class="av" aria-hidden="true">Gylfus</div><h3>Bílstjóri 2</h3><p data-i="86"></p><p data-i="87"></p></li>
+      <ul class="drivers one">
         <li class="drv"><img src="img/gylfi.jpg" width="520" height="520" alt="Gylfi Ásbjörnsson" loading="lazy"><h3>Gylfi Ásbjörnsson</h3><p data-i="88"></p><p data-i="89"></p></li>
       </ul>
     </div>
@@ -598,6 +597,6 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 
 }
 </script>
-<datalist id="drv-list"><option value="Gylfi"></option><option value="Gylfi Ásbjörnsson"></option></datalist>
+<datalist id="drv-list"><option value="Gylfi Ásbjörnsson"></option></datalist>
 </body>
 </html>
