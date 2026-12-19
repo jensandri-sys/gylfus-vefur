@@ -43,7 +43,7 @@
   };
 })();
 
-// gylfusMatchRoute(fra, til) -> { leid, from, to, assumed }
+// gylfusMatchRoute(fra, til, hints?) -> { leid, from, to, assumed }
 // Varpar frjálsum texta (upphafsstaður/áfangastaður, á hvaða tungumáli sem er) á þekkta leið,
 // svo gylfusPrice(leid, farþegar) gefi rétt verð. Óþekkt pörun -> leid "Annað" (verð eftir tilboði).
 // from/to: "kef" | "bl" | "gc" | "cap" (höfuðborgarsvæðið, staðfest) | "out" (utan höfuðborgarsvæðis) | "addr" (óþekkt heimilisfang) | "" (tómt).
@@ -58,8 +58,10 @@
   const OUT = /(akureyr\w*|selfoss\w*|\bvik\b|hella\b|hvolsvoll\w*|husavik\w*|egilsstad\w*|isafjord\w*|borgarnes\w*|akranes\w*|\bhofn\b|grindavik\w*|reykjanesbae\w*|njardvik\w*|sandgerd\w*|hveragerd\w*|thorlakshofn\w*|stykkisholm\w*|siglufjord\w*)/;
   const kind = s => { const t = norm(s).trim(); if (!t) return ""; if (GC.test(t)) return "gc"; if (BL.test(t)) return "bl"; if (KEF.test(t)) return "kef"; if (OUT.test(t)) return "out"; if (CAP.test(t)) return "cap"; return "addr"; };
   const city = k => k === "cap" || k === "addr";
-  window.gylfusMatchRoute = function(fra, til){
-    const a = kind(fra), b = kind(til);
+  // hints (valfrjálst): { fraArea, tilArea } úr gylfusPlaces.details(...).area. Það er nákvæmara en textinn.
+  window.gylfusMatchRoute = function(fra, til, hints){
+    const h = hints || {}, ok = v => ["cap", "out", "kef", "bl"].includes(v);
+    const a = ok(h.fraArea) ? h.fraArea : kind(fra), b = ok(h.tilArea) ? h.tilArea : kind(til);
     let leid = "Annað";
     if (b === "gc" || (a === "gc" && city(b))) leid = "Gullni hringurinn (frá og til Reykjavíkur)";
     else if (a === "kef" && city(b)) leid = "Frá Keflavíkurflugvelli";
