@@ -1,0 +1,163 @@
+
+#top {color-scheme:light;margin:0;--muted:#485365;--moss:#245647;--bg:#faf4e9;--ink:#08182e;--line:#b09970;--navy:#08182e;--gold:#f3c972;--paper:#fcf6eb;color:var(--navy);background:var(--paper);font:16px/1.45 Arial,sans-serif}
+#top a, #top button, #top select, #top input, #top textarea {color:inherit;font:inherit}
+#top a {text-decoration:none}
+#top button, #top select, #top summary {cursor:pointer}
+#top button {border:0;padding:0;background:none}
+#top a:hover, #top summary:hover {text-decoration:underline}
+#top button:hover {filter:brightness(.93)}
+#top .wrap {padding:0;width:92%;max-width:1320px;margin:auto}
+#top .hero, #top .dark, #top #driver {background:var(--navy);color:var(--paper)}
+#top .hero {background:linear-gradient(0deg,#08182e,transparent 16%),linear-gradient(90deg,#00142b88,transparent 65%),url(img/fjord.jpg) center/100% 100% no-repeat;min-height:clamp(450px,40vw,720px);padding-bottom:95px}
+#top header, #top nav, #top .trust, #top .trust div, #top .price, #top .row, #top .tabs, #top .places, #top .quote-controls {display:flex;align-items:center;gap:1rem}
+#top header, #top nav, #top small, #top .trust {font:clamp(12px,1.12vw,17px) Georgia;letter-spacing:.13em;text-transform:uppercase}
+#top header {padding:1.6vw 0;gap:3vw}
+#top nav {gap:3vw}
+#top .brand {margin-right:auto;text-align:center;letter-spacing:.38em;font-size:clamp(20px,2vw,32px)}
+#top svg {fill:none;stroke:var(--gold);stroke-width:1.35}
+#top .brand svg {display:block;width:62%;margin:auto;stroke-width:2}
+#top #lang {background:transparent;color:white;border:0;width:auto;padding:5px;font:inherit}
+#top option {color:var(--navy)}
+#top .tel {letter-spacing:.06em}
+#top .copy {padding:2.7vw 1vw 0;max-width:48%}
+#top small:after {content:'';display:inline-block;width:44px;border-top:1px solid var(--gold);vertical-align:middle;margin-left:14px}
+#top h1, #top h2, #top h3, #top .price strong, #top .amount, #top .gold {font-family:Georgia,serif;line-height:1.06;letter-spacing:-.035em;margin:0}
+#top h1 {font-weight:400;font-size:clamp(49px,5.45vw,89px);margin:1.2vw 0;text-wrap:balance}
+#top em {color:var(--gold)}
+#top #intro {font:clamp(17px,1.75vw,27px)/1.25 Georgia;max-width:21em;margin:0}
+#top .dark {display:flow-root}
+#top #quote {color:var(--navy);background:var(--paper);border-radius:22px;padding:clamp(16px,1.8vw,30px)}
+#top #quote {display:grid;grid-template-columns:40% 1fr;gap:3%;margin-top:-5vw;position:relative;scroll-margin:18px}
+#top .quote-controls, #top .places {flex-direction:column;align-items:stretch;gap:13px;min-width:0}
+#top .quote-controls {padding:6px 0 6px 3%}
+#top h2 {font-size:clamp(34px,4.1vw,60px);font-weight:500}
+#top .tabs {gap:0;background:#e9e2d8;border-radius:9px;margin-top:4px}
+#top .tabs button {flex:1;border-radius:9px;padding:11px 2px;font-weight:bold;font-size:15px}
+#top .tabs .active {background:var(--navy);color:white}
+#top input, #top textarea, #top select {font-weight:400;min-width:0;width:100%;background:transparent;border:1px solid #aaa9a4;border-radius:8px;padding:9px;font-size:16px;min-height:44px}
+#top .places {padding-left:32px;position:relative;gap:10px}
+#top .places:before {content:'●';position:absolute;left:6px;top:8px;height:59px;background:linear-gradient(#0c2038,#0c2038) center bottom/1px 36px no-repeat}
+#top .places:after {content:'';width:10px;height:10px;border:4px solid;border-radius:50% 50% 50% 0;transform:rotate(-45deg);position:absolute;left:2px;bottom:15px}
+#top .places select {font-weight:bold}
+#top .row>* {flex:1;min-width:0}
+#top .quote-controls .row label:first-child {flex:1.7}
+#top label span {font-size:13px;display:block;margin-bottom:4px}
+#top .price {margin:5px 0}
+#top .price strong {font-size:clamp(24px,2.65vw,40px)}
+#top #unit {border-left:1px solid #aaa;padding-left:12px;font-size:14px}
+#top .gold {width:100%;border-radius:8px;background:linear-gradient(115deg,#f6d996,#c79a46);font-size:23px;font-weight:bold;padding:15px}
+#top .map {position:relative;overflow:hidden;border-radius:54px 18px;background:#86b6ca}
+#top #art, #top #art svg {position:absolute;inset:0;width:100%;height:100%}
+#top #art {background:url(img/coast.jpg) center/100% 100%;transition:transform .3s;filter:saturate(.76)}
+#top circle {fill:#d19522;stroke:white;stroke-width:.4}
+#top #art b {position:absolute;background:var(--paper);border-radius:7px;border:1px solid;padding:2px 6px;transform:translate(-50%,14%);font-size:clamp(11px,1.3vw,20px);white-space:nowrap}
+#top .zoom {position:absolute;bottom:5%;right:4%;background:var(--paper);border-radius:12px}
+#top .zoom button {display:block;width:40px;height:38px;font-size:24px}
+#top .zoom button+button {border-top:1px solid #ccc}
+#top .trust {padding:2vw 0;justify-content:space-evenly;font-size:clamp(11px,1vw,16px)}
+#top .trust svg {width:33px;flex-shrink:0}
+#top .trust div+div {border-left:1px solid #bc9857;padding-left:4vw}
+#top section {padding:3vw 0}
+#top section h2 {margin-bottom:24px}
+#top .cards, #top .svc, #top .steps {display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+#top .card {text-align:left;align-self:start}
+#top .photo {aspect-ratio:1.5;border-radius:12px;background:center/cover url(img/reykjavik.jpg);margin-bottom:14px}
+#top .card:nth-child(2) .photo {background-image:url(img/lagoon.jpg)}
+#top .card:last-child .photo {background-image:url(img/gullfoss.jpg)}
+#top h3 {font-size:clamp(21px,2.2vw,34px);margin-bottom:9px}
+#top .amount {font-size:22px}
+#top .card i {float:right;background:#b57d20;color:white;text-align:center;width:34px;border-radius:50%;font:24px/34px Arial}
+#top #driver {padding:3rem 0!important;margin-bottom:3rem}
+#top .drivers, #top .svc, #top .steps {padding:0;list-style:none}
+#top .drv img {width:135px;height:135px;border-radius:50%;object-fit:cover;float:left;margin-right:26px}
+#top .drv {display:flow-root}
+#top .steps strong {display:block;font:24px Georgia;margin-bottom:10px}
+#top .steps li, #top .svc li, #top details {border-top:1px solid #bdab8a;padding:18px 0}
+#top summary {font:21px Georgia}
+#top input[type=datetime-local] {max-width:100%}
+
+@media(max-width:950px){
+#top #quote {grid-template-columns:48% 1fr}
+#top .hero {background-size:cover,cover,auto 100%;background-position:75% center}
+#top .copy {max-width:55%}
+#top nav {display:none}
+#top .trust {letter-spacing:.04em}
+#top .trust div {gap:8px}
+#top .trust div+div {padding-left:2vw}
+#top .quote-controls {padding:0}
+}
+
+@media(max-width:760px){
+#top .hero {background:linear-gradient(#041730 0%,#041730 41%,transparent 68%,transparent 92%,#08182e),url(img/fjord.jpg) right bottom/auto 55% no-repeat,#041730;min-height:0;padding-bottom:clamp(205px,48vw,290px)}
+#top header {padding:18px 0;gap:9px}
+#top .brand {font-size:17px;letter-spacing:.25em}
+#top .tel {font-size:12px}
+#top .copy {max-width:none;padding-top:18px}
+#top h1 {font-size:clamp(36px,9vw,54px);margin:12px 0}
+#top h1 br {display:none}
+#top small {font-size:10px}
+#top #intro {font-size:16px}
+#top #quote {display:block;padding:16px;margin-top:-12px}
+#top .quote-controls {gap:11px}
+#top .map {margin-top:16px;aspect-ratio:1.46;border-radius:24px 10px}
+#top .trust {align-items:start;text-align:center;padding:22px 0;font-size:10px}
+#top .trust div {flex:1;flex-direction:column}
+#top .cards, #top .svc, #top .steps {grid-template-columns:1fr;gap:22px}
+#top section {padding:32px 0}
+#top .row {gap:8px}
+#top input, #top select {padding:7px 4px}
+#top .price {gap:8px}
+#top .drv img {float:none;margin-bottom:16px}
+#top .zoom button {width:34px;height:32px}
+#top .photo {aspect-ratio:1.5}
+#top .quote-controls .row {flex-wrap:wrap}
+#top .quote-controls .row label:first-child {min-width:188px}
+#top .quote-controls .row label:last-child {min-width:84px}
+#top #ride-details .row {display:grid;grid-template-columns:1fr}
+#top .tabs button {font-size:14px}
+}
+#top .brand {width:8em;flex-shrink:0}
+#top .brand svg {width:55%}
+#top #art svg {filter:drop-shadow(0 1px 1px #52330e55)}
+
+@media(max-width:950px) and (min-width:761px){
+#top .hero {background-position:right center;background-size:cover,cover,120% 100%}
+#top nav {display:flex}
+}
+
+@media(max-width:760px){
+#top .brand {width:6.7em}
+#top .tel {white-space:nowrap}
+#top #lang {padding:3px}
+#top .hero {background-size:cover,auto 53%}
+#top .trust div {min-width:0;overflow-wrap:anywhere}
+#top .trust {font-size:9px}
+}
+
+@media(max-width:370px){
+#top .brand {font-size:14px}
+#top .tel {font-size:11px}
+}
+#top #ride-details { display:grid;gap:1rem;background:var(--paper);color:var(--navy);border-radius:18px;padding:clamp(16px,3vw,36px);margin-top:18px;scroll-margin:20px }
+#top #ride-details .row {align-items:end}
+#top #ride-details .send {background:linear-gradient(115deg,#f6d996,#c79a46);color:var(--navy)}
+#top #ride-details .mapbox {max-height:300px;width:100%}
+#top #ride-details .maplink {text-decoration:underline}
+#top #ride-details .wa {display:block}
+#top #routes details {margin-top:24px}
+#top #quote {scroll-margin:20px}
+#top #book {scroll-margin:20px}
+#top #fare {overflow-wrap:anywhere}
+#top #fare.ask {font:17px/1.4 Arial,sans-serif;letter-spacing:normal}
+#top #lang {min-width:55px}
+
+@media(prefers-reduced-motion:reduce){
+#top #art {transition:none}
+}
+
+
+footer,.dock{--hero-bg:#08182e;--hero-ink:#fcf6eb;--amber:#ebc477}
+
+
+#top #lang{color-scheme:dark}
+#top #lang option{background:white;color:#08182e}
