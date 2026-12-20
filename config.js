@@ -1,5 +1,5 @@
 // Supabase-tenging. Þessi lykill er opinber (publishable) og má vera á vefnum; aðgangsreglur í gagnagrunninum verja gögnin.
-// Google Maps-lykill: vafralykill, takmarkaður í Google Cloud við https://jensandri-sys.github.io/* og
+// Google Maps-lykill: vafralykill, takmarkaður í Google Cloud við https://gylfus.is/*, https://www.gylfus.is/*, https://jensandri-sys.github.io/* og
 // Maps JavaScript API + Places API (New). Hann má vera opinber; takmörkunin ver hann.
 window.GYLFUS_CONFIG = {
   url: "https://xwuttvibqmtzckunnyae.supabase.co",
