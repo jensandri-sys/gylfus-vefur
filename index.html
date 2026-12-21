@@ -9,6 +9,34 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1">
 <meta name="theme-color" content="#08182e">
 <meta name="description" content="Akstur til og frá Keflavíkurflugvelli, Bláa lóninu og Gullna hringnum. Keflavik Airport transfers, taxi and private transport in Iceland.">
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Lokuð forsíða: á meðan LOKAD er true sjá gestir aðeins logo og innskráningarhlekk.
+   Starfsmenn sem eru innskráðir sjá allan vefinn. Settu false þegar vefurinn opnar. */
+window.GYLFUS_LOKAD = true;
+window.gylfusSplash = function(){
+  var staff = false;
+  try { staff = !!localStorage.getItem("sb-xwuttvibqmtzckunnyae-auth-token"); } catch(e) {}
+  var on = window.GYLFUS_LOKAD && location.hash !== "#admin" && !staff;
+  document.documentElement.classList.toggle("splash", on);
+  return on;
+};
+window.gylfusSplash();
+addEventListener("hashchange", window.gylfusSplash);
+</script>
+<style>
+#splash{display:none}
+html.splash body>*:not(#splash):not(script){display:none!important}
+html.splash body{background:#fcf6eb;color:#08182e}
+html.splash #splash{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;font:16px/1.45 Arial,sans-serif;text-align:center}
+#splash .s-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+#splash img{width:min(340px,70vw);height:auto}
+#splash .s-name{font:400 clamp(40px,6vw,72px)/1 Georgia,serif;letter-spacing:.32em;margin:1.6rem 0 0;padding-left:.32em}
+#splash .s-line{width:56px;height:0;border:0;border-top:1px solid #c79a46;margin:1.4rem auto 0}
+#splash .s-foot{padding:1.2rem 1rem calc(1.6rem + env(safe-area-inset-bottom,0px))}
+#splash .s-foot a{color:#485365;font:13px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+#splash .s-foot a:hover{color:#08182e;text-decoration:underline}
+</style>
 <link rel="canonical" href="https://gylfus.is/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gylfus ehf.">
@@ -82,6 +110,14 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
 <link rel="stylesheet" href="whatsapp.css?v=wa1">
 </head>
 <body>
+<div id="splash">
+  <div class="s-mid">
+    <img src="img/logo-merki.png?v=1" alt="Gylfus ehf." width="320" height="206">
+    <div class="s-name" role="heading" aria-level="1">GYLFUS</div>
+    <div class="s-line"></div>
+  </div>
+  <div class="s-foot"><a href="#admin">Innskráning starfsmanna</a></div>
+</div>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
 <defs>
 <symbol id="wi-wa" viewBox="0 0 24 24">
@@ -640,11 +676,12 @@ footer{background:var(--hero-bg);color:var(--hero-ink);padding:2.5rem 0 3rem} fo
     const { error } = await sb.auth.signInWithPassword({ email: $("l-email").value.trim(), password: $("l-pw").value });
     if (error) { $("l-msg").textContent = "Innskráning tókst ekki. Athugaðu netfang og lykilorð."; return; }
     $("l-msg").textContent = ""; $("l-pw").value = "";
+    window.gylfusSplash();
     subscribe();
   });
   $("a-out").addEventListener("click", async () => {
     if (chan) { sb.removeChannel(chan); chan = null; }
-    await sb.auth.signOut(); A.docs = []; A.rows.clear(); $("a-list").replaceChildren(); subscribe();
+    await sb.auth.signOut(); window.gylfusSplash(); A.docs = []; A.rows.clear(); $("a-list").replaceChildren(); subscribe();
   });
 
   function route(){
